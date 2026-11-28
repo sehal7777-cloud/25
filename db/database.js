@@ -311,8 +311,6 @@ function createSchema() {
   ensureColumn('orders', 'stamp_reward_label', "TEXT DEFAULT ''");
   ensureColumn('order_items', 'tax_rate', 'INTEGER DEFAULT 7');
   ensureColumn('order_items', 'item_code', "TEXT DEFAULT ''");
-}
-
 
   db.run(`
     CREATE TABLE IF NOT EXISTS marketing_drafts (
@@ -339,6 +337,7 @@ function createSchema() {
     );
     CREATE INDEX IF NOT EXISTS idx_marketing_subscribers_status ON marketing_subscribers(status);
   `);
+}
 
 function seedDeliveryZonesIfEmpty() {
   const zoneCount = queryOne('SELECT COUNT(*) AS cnt FROM delivery_zones').cnt;
