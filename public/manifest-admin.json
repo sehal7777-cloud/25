@@ -1,0 +1,17 @@
+{
+  "name": "Pizzeria Feuerstein Kasse",
+  "short_name": "Feuerstein Kasse",
+  "description": "Kassenterminal & Bestellverwaltung für Pizzeria Feuerstein Bremen",
+  "start_url": "/admin",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#c8102e",
+  "icons": [
+    {
+      "src": "/images/feuerstein-logo.png",
+      "sizes": "270x167",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

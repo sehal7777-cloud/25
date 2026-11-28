@@ -1,0 +1,17 @@
+{
+  "name": "Pizzeria Feuerstein Bremen",
+  "short_name": "Feuerstein",
+  "description": "Pizzeria Feuerstein Bremen – Pizza, Calzone, Rollo & Snacks online bestellen",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ea580c",
+  "icons": [
+    {
+      "src": "/images/feuerstein-logo.png",
+      "sizes": "270x167",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Server-Verbindung – Pizzeria Feuerstein PC-App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #151210, #292524);
+      color: #1c1917;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 18px; color: #57534e; font-size: 14px; line-height: 1.5; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 13px;
+      border: 1.5px solid #d6d3d1;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    button {
+      width: 100%;
+      background: #c8281c;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #a21c12; }
+    .hint {
+      margin-top: 14px;
+      background: #f5f3f0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: #44403c;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔥 Pizzeria Feuerstein – Server verbinden</h1>
+    <p>Geben Sie die Adresse Ihres Pizzeria-Feuerstein-Backends ein (lokal oder Ihre Online-Domain).</p>
+    <form onsubmit="connectServer(event)">
+      <label for="serverUrl">Server-Adresse (URL)</label>
+      <input id="serverUrl" type="url" required placeholder="http://localhost:3000" />
+      <button type="submit">Verbinden &amp; Bestell-Terminal öffnen</button>
+    </form>
+    <div class="hint">
+      <strong>Beispiele:</strong><br/>
+      • Lokal auf diesem PC: <code>http://localhost:3000</code><br/>
+      • Im eigenen Server / Online-Hosting: <code>https://bestellen.pizzeriafeuerstein.de</code><br/>
+      <em>Tipp: Stellen Sie sicher, dass der Backend-Server läuft.</em>
+    </div>
+  </div>
+  <script>
+    (async () => {
+      if (window.feuersteinDesktop) {
+        document.getElementById('serverUrl').value = await window.feuersteinDesktop.getServerUrl();
+      } else {
+        document.getElementById('serverUrl').value = 'http://localhost:3000';
+      }
+    })();
+
+    async function connectServer(e) {
+      e.preventDefault();
+      const url = document.getElementById('serverUrl').value.trim();
+      if (window.feuersteinDesktop) {
+        await window.feuersteinDesktop.setServerUrl(url);
+      }
+    }
+  </script>
+</body>
+</html>
