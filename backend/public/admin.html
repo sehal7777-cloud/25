@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#c8102e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Feuerstein Kasse" />
+  <link rel="manifest" href="/manifest-admin.json" />
+  <link rel="apple-touch-icon" href="/images/feuerstein-logo.png" />
+  <title>Pizzeria Feuerstein – Cockpit &amp; Kasse</title>
+  <link rel="stylesheet" href="/admin.css?v=20261126extra-size-prices90" />
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen" id="loginScreen">
+    <form class="login-card" onsubmit="handleLogin(event)">
+      <img src="/images/feuerstein-logo.png" alt="Pizzeria Feuerstein" class="login-logo" />
+      <h1>Feuerstein Cockpit</h1>
+      <p>Pizzeria Feuerstein · Donnerstedterweg 2A, Bremen</p>
+
+      <div id="loginStepPassword">
+        <div class="form-field" style="text-align:left;margin-bottom:14px;">
+          <label for="loginPassword">Admin-Passwort</label>
+          <input id="loginPassword" type="password" value="feuerstein2026" required autocomplete="current-password" />
+        </div>
+      </div>
+
+      <div id="loginStep2fa" style="display:none;text-align:left;margin-bottom:14px;">
+        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;color:#9a3412;">
+          🔐 <strong>2-Faktor-Schutz aktiv:</strong><br/>
+          Wir haben einen 6-stelligen Code an <strong id="login2faEmailMask">Ihre E-Mail</strong> gesendet.
+        </div>
+        <div class="form-field" style="margin-bottom:8px;">
+          <label for="login2faCode">6-stelliger E-Mail-Bestätigungscode</label>
+          <input id="login2faCode" type="text" inputmode="numeric" maxlength="6" placeholder="z. B. 482910" autocomplete="one-time-code" style="letter-spacing:4px;font-size:18px;font-weight:800;text-align:center;" />
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;">
+          <button type="button" class="btn btn-sm" onclick="cancelAdmin2faStep()">← Zurück</button>
+          <button type="button" class="btn btn-sm" onclick="resendAdmin2faCode()">Code erneut senden</button>
+        </div>
+      </div>
+
+      <div id="loginError" style="color:#b91c1c;font-size:12.5px;min-height:18px;margin-bottom:8px;"></div>
+      <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-lg" style="width:100%;">Anmelden</button>
+      <div style="margin-top:14px;font-size:12px;color:#6b7280;">
+        <a href="/" style="color:#c8102e;">Zur Kunden-Bestellseite</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="toggleMobileDrawer(false)"></div>
+  <div class="app-shell" id="appShell" style="display:none;">
+    <aside class="sidebar" id="adminSidebar">
+      <div class="sidebar-top-brand">
+        <div class="sidebar-logo-pill">
+          <img src="/images/feuerstein-logo.png" alt="Pizzeria Feuerstein" />
+        </div>
+        <div class="sidebar-live-status" title="Verbindungsstatus">
+          <span class="conn-dot" id="connDot"></span>
+          <span id="connText">Verbunden</span>
+        </div>
+        <button class="modal-close mobile-only-btn" onclick="toggleMobileDrawer(false)" aria-label="Menü schließen">×</button>
+      </div>
+
+      <nav class="sidebar-nav-list" aria-label="Hauptnavigation">
+        <button class="nav-item active" data-tab="orders" onclick="switchTab('orders')">
+          <span class="nav-item-left">
+            <span class="nav-ico-box">
+              <svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5h6.5L10 22l9.5-12H13z"/></svg>
+            </span>
+            Tagesbetrieb
+          </span>
+          <span class="nav-badge" id="navNewOrdersBadge" style="display:none;">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="payments" onclick="switchTab('payments')">
+          <span class="nav-item-left">
+            <span class="nav-ico-box">
+              <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><line x1="2.5" y1="10" x2="21.5" y2="10"/><rect x="6" y="13.5" width="4" height="2" rx="0.6"/></svg>
+            </span>
+            Zahlungen
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="menu" onclick="switchTab('menu')">
+          <span class="nav-item-left">
+            <span class="nav-ico-box">
+              <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M8.5 8h7"/><path d="M8.5 12h7"/><path d="M8.5 16h4.5"/></svg>
+            </span>
+            Speisekarte
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="stats" onclick="switchTab('stats')">
+          <span class="nav-item-left">
+            <span class="nav-ico-box">
+              <svg viewBox="0 0 24 24"><rect x="4" y="13" width="3.5" height="7" rx="1"/><rect x="10.25" y="9" width="3.5" height="11" rx="1"/><rect x="16.5" y="4" width="3.5" height="16" rx="1"/></svg>
+            </span>
+            Auswertung
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="delivery" onclick="switchTab('delivery')">
+          <span class="nav-item-left">
+            <span class="nav-ico-box">
+              <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+            </span>
+            Lieferung
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="desktop" onclick="switchTab('desktop')">
+          <span class="nav-item-left">
+            <span class="nav-ico-box">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M8.5 20h7"/><path d="M12 16.5V20"/></svg>
+            </span>
+            Kassen App
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+          <span class="nav-item-left">
+            <span class="nav-ico-box">
+              <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="17" r="2.2"/></svg>
+            </span>
+            Laden Konfiguration
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mode-switch-pill" role="group" aria-label="Web oder Admin">
+          <a href="/" class="mode-switch-opt" title="Zur Kunden-Website wechseln">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13 13 0 0 1 0 18"/><path d="M12 3a13 13 0 0 0 0 18"/></svg>
+            <span>Web</span>
+          </a>
+          <button type="button" class="mode-switch-opt active" onclick="switchTab('orders')" title="Im Admin-Cockpit bleiben">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><polyline points="9.5 12 11.2 13.7 14.8 10.1"/></svg>
+            <span>Admin</span>
+          </button>
+        </div>
+        <button class="btn btn-sm sidebar-foot-btn" onclick="logout()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Abmelden</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleMobileDrawer(true)" aria-label="Menü öffnen">
+            <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <img src="/images/feuerstein-logo.png" alt="Feuerstein" class="mobile-topbar-logo" />
+          <div class="topbar-title">
+            <h2 id="topbarTitle">Tagesbetrieb</h2>
+            <p id="topbarSub">Eingehende Bestellungen erscheinen automatisch im Vordergrund</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="sound-menu-wrap" id="soundMenuWrap">
+            <button class="btn btn-sm sound-trigger-btn" id="soundToggleBtn" type="button" onclick="toggleSoundMenu(event)">
+              <span id="soundBtnLabel">Ton: Schiffshorn</span>
+              <span class="sound-caret">▾</span>
+            </button>
+            <div class="sound-popover" id="soundPopover" onclick="event.stopPropagation()">
+              <div class="sound-pop-head">
+                <strong>Bestell-Alarm &amp; Tonoptionen</strong>
+                <label class="sound-switch">
+                  <input type="checkbox" id="soundEnabledChk" onchange="setSoundEnabled(this.checked)" />
+                  <span id="soundEnabledTxt">Ein</span>
+                </label>
+              </div>
+              <div class="sound-pop-section">
+                <div class="sound-pop-label">Klingelton auswählen (klicken zum Probehören)</div>
+                <div class="sound-options-list" id="soundOptionsList"></div>
+              </div>
+              <div class="sound-pop-section">
+                <div class="sound-pop-row">
+                  <span class="sound-pop-label" style="margin:0;">Lautstärke</span>
+                  <strong id="soundVolumeLabel" style="font-size:12px;color:#c8102e;">90 %</strong>
+                </div>
+                <input type="range" id="soundVolumeRange" min="15" max="100" step="5" value="90" oninput="setSoundVolume(this.value)" onchange="playOrderChime(true)" style="width:100%;accent-color:#c8102e;cursor:pointer;" />
+              </div>
+              <div class="sound-pop-section">
+                <div class="sound-pop-label">Wiederholung bei offener Bestellung</div>
+                <div class="sound-repeat-row" id="soundRepeatRow">
+                  <button type="button" class="sound-rep-btn" data-ms="4500" onclick="setSoundRepeat(4500)">Alle 4,5s</button>
+                  <button type="button" class="sound-rep-btn" data-ms="6000" onclick="setSoundRepeat(6000)">Alle 6s</button>
+                  <button type="button" class="sound-rep-btn" data-ms="8000" onclick="setSoundRepeat(8000)">Alle 8s</button>
+                  <button type="button" class="sound-rep-btn" data-ms="0" onclick="setSoundRepeat(0)">Nur 1×</button>
+                </div>
+              </div>
+              <div class="sound-pop-foot">
+                <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="playOrderChime(true)">Jetzt Probehören</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-sm" id="acceptingToggleBtn" onclick="toggleAcceptingOrders()">Annahme: Aktiv</button>
+          <button class="btn btn-primary btn-sm" onclick="createTestOrder()" title="Erstellt nur nach diesem Klick eine markierte Testbestellung">Testbestellung testen</button>
+        </div>
+      </header>
+
+      <div class="audio-unlock-banner" id="audioUnlockBanner" style="display:none;" onclick="unlockAudioFromBanner()">
+        <div class="audio-unlock-left">
+          <span class="audio-unlock-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </span>
+          <div>
+            <strong>Bestell-Alarm noch stumm (Browser-Sperre)</strong>
+            <span>1× hier tippen, damit neue Bestellungen sofort laut mit Schiffshorn klingeln.</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm audio-unlock-btn">Ton jetzt aktivieren</button>
+      </div>
+
+      <div class="content">
+        <!-- SCHNELL-LEISTE GANZ OBEN IN EINER LINIE: Live Order | Treuekarte | Archiv -->
+        <div class="ops-subnav" id="opsSubnav" role="tablist" aria-label="Tagesbetrieb Ansichten">
+          <button type="button" class="ops-sub-btn active" data-sub="orders" onclick="switchTab('orders')">Live Order</button>
+          <button type="button" class="ops-sub-btn" data-sub="stamps" onclick="switchTab('stamps')">Treuekarte</button>
+          <button type="button" class="ops-sub-btn" data-sub="history" onclick="switchTab('history')">Archiv</button>
+        </div>
+
+        <!-- TAB 1: LIVE ORDERS (TAGESBETRIEB) -->
+        <section class="tab-panel active" id="tab-orders">
+          <div class="stats-row" id="liveStatsRow"></div>
+          <div class="filter-tabs" id="orderFilterTabs">
+            <button class="filter-tab active" data-filter="active" onclick="setOrderFilter('active')">Aktive Bestellungen</button>
+            <button class="filter-tab" data-filter="new" onclick="setOrderFilter('new')">Neu</button>
+            <button class="filter-tab" data-filter="accepted" onclick="setOrderFilter('accepted')">Angenommen / Küche</button>
+            <button class="filter-tab" data-filter="delivering" onclick="setOrderFilter('delivering')">Unterwegs / Bereit</button>
+            <button class="filter-tab" data-filter="completed" onclick="setOrderFilter('completed')">Abgeschlossen</button>
+            <button class="filter-tab" data-filter="all" onclick="setOrderFilter('all')">Alle</button>
+          </div>
+          <div class="orders-grid" id="ordersGrid"></div>
+        </section>
+
+        <!-- TAB 1B: STEMPEL & KASSE (PRAKTISCHES POS-TREUESYSTEM) -->
+        <section class="tab-panel" id="tab-stamps">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <h3 style="margin:0;">Stempelkarte &amp; Gratis-Prämien direkt an der Kasse</h3>
+                <p style="font-size:12.5px;color:#6b7280;margin:4px 0 0;">
+                  Kunde suchen (Telefonnummer oder Name), Stempel buchen oder ein Gratis-Gericht (z. B. <strong>Baguette Chicken Ananas</strong>) fürs nächste Mal speichern – wird online &amp; an der Kasse automatisch von der nächsten Rechnung abgezogen!
+                </p>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="togglePosNewCustomerForm()">+ Neuer Kassenkunde</button>
+            </div>
+
+            <!-- Schnell-Anlage neuer Kassenkunde (3 Sekunden: Name + Telefon) -->
+            <div id="posNewCustomerBox" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin:12px 0;">
+              <strong style="display:block;font-size:13px;margin-bottom:8px;">Schnell-Kunde an der Kasse anlegen (Name + Telefon reicht)</strong>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <input id="posNewFirstName" placeholder="Name (z. B. Max Müller)" style="flex:1;min-width:150px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:13.5px;" />
+                <input id="posNewPhone" placeholder="Telefon / Handy (z. B. 0176...)" style="flex:1;min-width:150px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:13.5px;" />
+                <input id="posNewEmail" placeholder="E-Mail (optional)" style="flex:1;min-width:150px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:13.5px;" />
+                <input id="posNewInitStamps" type="number" min="0" max="50" value="1" title="Start-Stempel" style="width:82px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:13.5px;text-align:center;" />
+                <button class="btn btn-primary btn-sm" onclick="createPosCustomer()">Anlegen</button>
+              </div>
+            </div>
+
+            <!-- Blitzsuche -->
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <input
+                id="posStampSearchInput"
+                type="search"
+                placeholder="🔍 Telefonnummer, Name oder E-Mail eintippen..."
+                oninput="debouncedLoadPosStamps()"
+                style="flex:1;min-width:220px;padding:10px 14px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:14px;"
+              />
+              <button class="btn btn-sm" onclick="loadPosStampCustomers()">Aktualisieren</button>
+            </div>
+          </div>
+
+          <!-- 2-Spalten Kassen-Ansicht (Desktop nebeneinander, Handy sauber untereinander!) -->
+          <div class="pos-stamps-grid">
+            <div class="card" style="padding:12px;">
+              <div style="font-size:12.5px;font-weight:700;color:#475569;margin-bottom:8px;">Kunden (<span id="posStampCount">0</span>)</div>
+              <div id="posStampCustomerList" style="display:flex;flex-direction:column;gap:8px;max-height:560px;overflow-y:auto;"></div>
+            </div>
+
+            <div class="card" id="posStampTerminalCard" style="padding:16px;">
+              <div style="text-align:center;color:#64748b;padding:36px 14px;font-size:13.5px;">
+                Wähle links einen Kunden aus (oder lege oben in 3 Sekunden einen neuen Kassenkunden an), um Stempel zu buchen oder eine Gratis-Prämie automatisch von der nächsten Rechnung abzuziehen.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: BUCHHALTUNG & AUSWERTUNG (CLEAN WHITE — LIEFERANDO / WINORDER STIL) -->
+        <section class="tab-panel" id="tab-history">
+          <!-- Schlichter, heller Seitenkopf -->
+          <div class="clean-page-head">
+            <div>
+              <h2>Buchhaltung &amp; Auswertung</h2>
+              <p>Klar getrennt nach Umsatz, Grafiken, Online-Zahlungen, Buchhalter-Export und Bestellungen.</p>
+            </div>
+            <span class="clean-period-tag" id="accPeriodBadge">Dieser Monat</span>
+          </div>
+
+          <!-- 5 SAUBERE EINZEL-TABS OBEN (UNTERSTRICHEN, HELL & LUFTIG) -->
+          <div class="clean-underline-tabs" id="accMainNavBar" role="tablist" aria-label="Buchhaltung Bereiche">
+            <button type="button" class="clean-utab active" data-acc-sec="umsatz" onclick="switchAccountingSection('umsatz')">Umsatz</button>
+            <button type="button" class="clean-utab" data-acc-sec="grafik" onclick="switchAccountingSection('grafik')">Grafiken</button>
+            <button type="button" class="clean-utab" data-acc-sec="online" onclick="switchAccountingSection('online')">Online-Zahlungen</button>
+            <button type="button" class="clean-utab" data-acc-sec="export" onclick="switchAccountingSection('export')">Buchhalter &amp; Export</button>
+            <button type="button" class="clean-utab" data-acc-sec="orders" onclick="switchAccountingSection('orders')">Bestellungen</button>
+          </div>
+
+          <!-- EINZIGE SCHLANKE ZEITRAUM-ZEILE (KEIN KNOPF-SALAT!) -->
+          <div class="clean-filter-bar">
+            <div class="clean-filter-group">
+              <label for="accPresetSelect">Zeitraum</label>
+              <select id="accPresetSelect" class="clean-select" onchange="applyAccountingPreset(this.value)">
+                <option value="today">Heute</option>
+                <option value="this_week">Diese Woche</option>
+                <option value="last_week">Letzte Woche</option>
+                <option value="this_month" selected>Dieser Monat</option>
+                <option value="last_month">Letzter Monat</option>
+                <option value="this_year">Dieses Jahr</option>
+                <option value="all">Gesamter Zeitraum</option>
+                <option value="custom">Eigener Zeitraum</option>
+              </select>
+            </div>
+            <div class="clean-filter-group">
+              <label for="accFromDate">Von</label>
+              <input type="date" id="accFromDate" class="clean-input" onchange="onAccountingDateChanged()" />
+            </div>
+            <div class="clean-filter-group">
+              <label for="accToDate">Bis</label>
+              <input type="date" id="accToDate" class="clean-input" onchange="onAccountingDateChanged()" />
+            </div>
+            <button type="button" class="clean-btn-light" onclick="loadAccountingReport()" style="margin-left:auto;">Aktualisieren</button>
+          </div>
+
+          <!-- 1. EXTRA: NUR UMSATZ (KENNZAHLEN + TABELLE + MWST.) -->
+          <div class="clean-pane active" data-acc-pane="umsatz">
+            <div class="clean-kpi-row" id="accKpiGrid">
+              <div class="clean-kpi-card"><span>Lade Umsätze...</span></div>
+            </div>
+
+            <div class="clean-surface">
+              <div class="clean-surface-head">
+                <div>
+                  <h3>Umsatz-Aufstellung</h3>
+                  <p>Brutto, Netto, MwSt. (7 % / 19 %), Barzahlung und Karte/Online je Zeitraum.</p>
+                </div>
+                <div class="clean-mini-tabs" id="accSubtabs" role="tablist">
+                  <button type="button" class="clean-mtab" data-acc-view="yearly" onclick="switchAccountingView('yearly')">Jährlich</button>
+                  <button type="button" class="clean-mtab active" data-acc-view="monthly" onclick="switchAccountingView('monthly')">Monatlich</button>
+                  <button type="button" class="clean-mtab" data-acc-view="weekly" onclick="switchAccountingView('weekly')">Wöchentlich</button>
+                  <button type="button" class="clean-mtab" data-acc-view="daily" onclick="switchAccountingView('daily')">Täglich</button>
+                </div>
+              </div>
+              <div class="table-wrap" id="accSummaryTableWrap"></div>
+            </div>
+
+            <div class="clean-surface" id="accTaxTableWrap"></div>
+          </div>
+
+          <!-- 2. EXTRA: NUR GRAFIKEN -->
+          <div class="clean-pane" data-acc-pane="grafik" style="display:none;">
+            <div class="clean-surface">
+              <div class="clean-surface-head">
+                <div>
+                  <h3>Grafische Umsatz-Auswertung</h3>
+                  <p>Wöchentlich, monatlich oder jährlich — Balken antippen für Einzelwerte.</p>
+                </div>
+                <div class="clean-mini-tabs" id="accChartTabs" role="tablist">
+                  <button type="button" class="clean-mtab" data-acc-cview="weekly" onclick="switchAccountingView('weekly')">Wöchentlich</button>
+                  <button type="button" class="clean-mtab active" data-acc-cview="monthly" onclick="switchAccountingView('monthly')">Monatlich</button>
+                  <button type="button" class="clean-mtab" data-acc-cview="yearly" onclick="switchAccountingView('yearly')">Jährlich</button>
+                  <button type="button" class="clean-mtab" data-acc-cview="daily" onclick="switchAccountingView('daily')">Täglich</button>
+                </div>
+              </div>
+              <div id="accChartBox"></div>
+            </div>
+
+            <div class="clean-donuts-row" id="accDonutsWrap"></div>
+          </div>
+
+          <!-- 3. EXTRA: NUR ONLINE-ZAHLUNGEN & GEBÜHREN -->
+          <div class="clean-pane" data-acc-pane="online" style="display:none;">
+            <div id="accPaymentFeesWrap"></div>
+          </div>
+
+          <!-- 4. EXTRA: NUR BUCHHALTER & EXPORT -->
+          <div class="clean-pane" data-acc-pane="export" style="display:none;">
+            <!-- Karte 1: E-Mail an Buchhalter -->
+            <div class="clean-surface">
+              <div class="clean-surface-head">
+                <div>
+                  <h3>An Buchhalter per E-Mail senden</h3>
+                  <p>Name &amp; E-Mail einmal speichern — funktioniert mit Web.de, Gmail, Yahoo, GMX, Outlook &amp; jeder Mail-App.</p>
+                </div>
+                <span class="clean-status-tag" id="accSmtpPill">E-Mail bereit</span>
+              </div>
+
+              <div class="clean-form-row">
+                <div class="clean-field">
+                  <label for="accAccountantName">Buchhalter / Steuerbüro Name</label>
+                  <input type="text" id="accAccountantName" class="clean-input" placeholder="z. B. Steuerbüro Müller" onchange="saveAccountantContact(true)" />
+                </div>
+                <div class="clean-field">
+                  <label for="accAccountantEmail">E-Mail-Adresse</label>
+                  <input type="email" id="accAccountantEmail" class="clean-input" placeholder="z. B. kanzlei@web.de oder @gmail.com" onchange="saveAccountantContact(true)" />
+                </div>
+                <div class="clean-field">
+                  <label for="accEmailReportType">Bericht-Auswahl</label>
+                  <select id="accEmailReportType" class="clean-select">
+                    <option value="buchhalter">Buchhalter Komplettbericht</option>
+                    <option value="payments">Online-Zahlungen &amp; Gebühren</option>
+                    <option value="monthly">Monats-Umsatz</option>
+                    <option value="weekly">Wochen-Umsatz (KW)</option>
+                    <option value="details">Bestell-Details</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="clean-action-bar">
+                <button type="button" class="clean-btn-primary" onclick="sendAccountingEmail('auto')">Per E-Mail senden</button>
+                <button type="button" class="clean-btn-outline" id="accSmtpSendBtn" onclick="sendAccountingEmailDirectSmtp()">Direkt senden (SMTP + CSV)</button>
+                <button type="button" class="clean-btn-light" onclick="saveAccountantContact(false)">Speichern</button>
+              </div>
+
+              <div class="clean-provider-line">
+                <span>Direkt im Browser öffnen:</span>
+                <button type="button" class="clean-link-pill" onclick="sendAccountingEmail('gmail')">Gmail</button>
+                <button type="button" class="clean-link-pill" onclick="sendAccountingEmail('yahoo')">Yahoo Mail</button>
+                <button type="button" class="clean-link-pill" onclick="sendAccountingEmail('webde')">Web.de</button>
+                <button type="button" class="clean-link-pill" onclick="sendAccountingEmail('gmx')">GMX</button>
+                <button type="button" class="clean-link-pill" onclick="sendAccountingEmail('outlook')">Outlook</button>
+              </div>
+            </div>
+
+            <!-- Karte 2: Zettel (PDF) & Excel-CSV als saubere Liste (wie Lieferando-Abrechnungen) -->
+            <div class="clean-surface">
+              <div class="clean-surface-head">
+                <div>
+                  <h3>Abrechnungen drucken (PDF) &amp; CSV-Dateien</h3>
+                  <p>Alle Berichte beziehen sich automatisch auf den oben eingestellten Zeitraum.</p>
+                </div>
+              </div>
+
+              <div class="clean-doc-list">
+                <div class="clean-doc-row">
+                  <div>
+                    <strong>Buchhalter-Zettel Komplett (DIN-A4 / PDF)</strong>
+                    <span>Gesamt-Umsatz, MwSt. 7%/19%, Gebühren, Monate, Wochen &amp; Einzelbelege zum Drucken</span>
+                  </div>
+                  <button type="button" class="clean-btn-primary" onclick="printBuchhalterZettel('full')">Drucken / PDF</button>
+                </div>
+                <div class="clean-doc-row">
+                  <div>
+                    <strong>Kurz-Abschluss Monat &amp; Woche (DIN-A4 / PDF)</strong>
+                    <span>Kompakter Steuerberater-Zettel ohne lange Einzelbeleg-Liste</span>
+                  </div>
+                  <button type="button" class="clean-btn-outline" onclick="printBuchhalterZettel('summary')">Drucken / PDF</button>
+                </div>
+                <div class="clean-doc-row">
+                  <div>
+                    <strong>Buchhalter Komplettbericht (.csv)</strong>
+                    <span>Alle Umsätze, Steuern, Zahlungen, Gebühren &amp; Belege in einer Excel-Datei</span>
+                  </div>
+                  <button type="button" class="clean-btn-light" onclick="downloadCsvExport('buchhalter')">CSV laden</button>
+                </div>
+                <div class="clean-doc-row">
+                  <div>
+                    <strong>Online-Zahlungen &amp; Gebühren (.csv)</strong>
+                    <span>PayPal, Apple Pay, Google Pay, Karte, Klarna, EC &amp; Netto-Auszahlung einzeln</span>
+                  </div>
+                  <button type="button" class="clean-btn-light" onclick="downloadCsvExport('payments')">CSV laden</button>
+                </div>
+                <div class="clean-doc-row">
+                  <div>
+                    <strong>Monats-Umsatz (.csv)</strong>
+                    <span>Monat für Monat inkl. MwSt. 7 % / 19 % und Summenzeile</span>
+                  </div>
+                  <button type="button" class="clean-btn-light" onclick="downloadCsvExport('monthly')">CSV laden</button>
+                </div>
+                <div class="clean-doc-row">
+                  <div>
+                    <strong>Wochen-Umsatz nach Kalenderwoche (.csv)</strong>
+                    <span>Woche für Woche (KW · Von–Bis) inkl. Summenzeile</span>
+                  </div>
+                  <button type="button" class="clean-btn-light" onclick="downloadCsvExport('weekly')">CSV laden</button>
+                </div>
+                <div class="clean-doc-row">
+                  <div>
+                    <strong>Jahres-Umsatz (.csv)</strong>
+                    <span>Jahresvergleich mit Gesamt-Netto, MwSt. &amp; Brutto</span>
+                  </div>
+                  <button type="button" class="clean-btn-light" onclick="downloadCsvExport('yearly')">CSV laden</button>
+                </div>
+                <div class="clean-doc-row">
+                  <div>
+                    <strong>Bestell-Details / Einzelbelege (.csv)</strong>
+                    <span>Jede Bestellung mit RE-Nr., Kunde, Adresse, Artikeln &amp; Zahlungsart</span>
+                  </div>
+                  <button type="button" class="clean-btn-light" onclick="downloadCsvExport('details')">CSV laden</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. EXTRA: NUR BESTELLUNGEN / BELEGE -->
+          <div class="clean-pane" data-acc-pane="orders" style="display:none;">
+            <div class="clean-surface">
+              <div class="clean-surface-head">
+                <div>
+                  <h3>Bestellverlauf &amp; Einzelbelege</h3>
+                  <p id="historyFilterInfo">Alle Bestellungen im gewählten Zeitraum</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <label class="clean-check">
+                    <input type="checkbox" id="accIncludeCancelled" onchange="loadAccountingReport()" />
+                    <span>Stornierte in CSV mitnehmen</span>
+                  </label>
+                  <button type="button" class="clean-btn-light" onclick="downloadCsvExport('details')">CSV laden</button>
+                  <button type="button" class="clean-btn-delete-all" onclick="deleteAllOrders()" title="Löscht alle Bestellungen dauerhaft aus dem Verlauf">Alle Bestellungen dauerhaft löschen</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table clean-table">
+                  <thead>
+                    <tr>
+                      <th>Nr. / RE-Nr.</th>
+                      <th>Datum / Zeit</th>
+                      <th>Kunde &amp; Adresse</th>
+                      <th>Art &amp; Zahlung</th>
+                      <th>Zugesagt</th>
+                      <th>Betrag</th>
+                      <th>Status</th>
+                      <th>Aktionen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1C: ZAHLUNGEN (ALLE 7 ZAHLUNGSARTEN & ONLINE-PAYMENT) -->
+        <section class="tab-panel" id="tab-payments">
+          <form onsubmit="saveSettings(event)" style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+              <div class="card-header">
+                <h3>Zahlungsarten &amp; Online-Payment</h3>
+                <button type="submit" class="btn btn-primary btn-sm">Zahlungsarten speichern</button>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Aktivieren oder deaktivieren Sie hier jede Zahlungsart einzeln für die Kunden-Website. Sobald Sie unten Ihren <strong>Stripe Secret Key (<code>sk_live_...</code> oder <code>sk_test_...</code>)</strong> eintragen und speichern, bezahlen Kunden über <strong>Online-Karte (Stripe)</strong> direkt live per Visa, Mastercard, Apple Pay &amp; Klarna!
+              </p>
+              <div class="form-grid-2" style="margin-bottom:14px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_pay_cash_enabled" /> Barzahlung aktiv
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_pay_card_door_enabled" /> EC-Karte an der Tür aktiv
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_pay_paypal_enabled" /> PayPal aktiv
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_pay_apple_pay_enabled" /> Apple Pay aktiv
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_pay_google_pay_enabled" /> Google Pay aktiv
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_pay_klarna_enabled" /> Klarna Sofort aktiv
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_pay_visa_mastercard_enabled" /> Visa / Mastercard aktiv
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_pay_stripe_enabled" /> Stripe Online-Karte aktiv
+                </label>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label>PayPal Client-ID (optional)</label>
+                  <input id="set_paypal_client_id" placeholder="Leer lassen für Testmodus" />
+                </div>
+                <div class="form-field">
+                  <label>Apple Pay Merchant-ID (optional)</label>
+                  <input id="set_apple_pay_merchant_id" placeholder="z. B. merchant.de.pizzeria-feuerstein" />
+                </div>
+                <div class="form-field">
+                  <label>Klarna API-Benutzername / UID (optional)</label>
+                  <input id="set_klarna_api_username" placeholder="z. B. PK12345_..." />
+                </div>
+                <div class="form-field">
+                  <label>Klarna API-Passwort (optional)</label>
+                  <input id="set_klarna_api_password" type="password" placeholder="Leer lassen für Stripe/Testmodus" />
+                </div>
+                <div class="form-field">
+                  <label>Visa / Mastercard Händler-ID (optional)</label>
+                  <input id="set_visa_mastercard_merchant_id" placeholder="Optional (sonst über Stripe)" />
+                </div>
+                <div class="form-field">
+                  <label>Stripe Publishable Key (optional)</label>
+                  <input id="set_stripe_publishable_key" placeholder="pk_live_..." />
+                </div>
+                <div class="form-field">
+                  <label>Stripe Secret Key (optional)</label>
+                  <input id="set_stripe_secret_key" type="password" placeholder="sk_live_..." />
+                </div>
+              </div>
+              <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">Alle Zahlungsarten speichern</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB 3: DELIVERY ZONES & STREETS -->
+        <section class="tab-panel" id="tab-delivery">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header" style="margin-bottom:0;">
+              <div>
+                <h3>Liefergebiet: Erlaubte PLZ &amp; Straßen</h3>
+                <p style="font-size:12.5px;color:#6b7280;margin-top:2px;">
+                  Kunden können bei Lieferung ausschließlich Postleitzahlen und Straßen auswählen, die hier eingetragen sind.
+                </p>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openZoneModal()">+ Neue PLZ hinzufügen</button>
+            </div>
+          </div>
+
+          <div class="split-layout">
+            <div class="card">
+              <div class="card-header">
+                <h3>Liefer-PLZ</h3>
+              </div>
+              <div id="zonesListContainer"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 id="streetsPanelTitle">Straßen</h3>
+                  <p id="streetsPanelSub" style="font-size:12px;color:#6b7280;margin-top:2px;"></p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" onclick="openBulkStreetModal()">Mehrere Straßen einfügen</button>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <input id="streetSearchInput" placeholder="Straße suchen..." oninput="renderSelectedZoneStreets()" style="flex:1;min-width:180px;padding:8px 11px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;" />
+                <input id="newSingleStreetInput" placeholder="Neue Straße hinzufügen..." style="flex:1;min-width:180px;padding:8px 11px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;" />
+                <button class="btn btn-primary btn-sm" onclick="addSingleStreet()">Hinzufügen</button>
+              </div>
+
+              <div class="street-chips" id="streetsListContainer"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: MENU MANAGEMENT -->
+        <section class="tab-panel" id="tab-menu">
+          <div class="menu-pro-topbar">
+            <div class="menu-pro-title-block">
+              <div class="menu-pro-title-row">
+                <span class="menu-pro-title-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M8.5 8h7"/><path d="M8.5 12h7"/><path d="M8.5 16h4.5"/></svg>
+                </span>
+                <div>
+                  <h2 class="menu-pro-heading">Speisekarte</h2>
+                  <p class="menu-pro-sub">Gerichte mit einem Klick für heute ausschalten oder gezielt Rabatt-Aktionen starten.</p>
+                </div>
+              </div>
+              <div class="menu-pro-stats" id="menuStatsSummary"></div>
+            </div>
+
+            <div class="menu-pro-actions">
+              <button type="button" class="btn btn-sm menu-pro-enable-all-btn" id="menuEnableAllBtn" style="display:none;" onclick="enableAllMenuItems()">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="menuEnableAllLabel">Alle wieder aktivieren</span>
+              </button>
+              <button type="button" class="btn btn-sm menu-pro-ghost-btn" onclick="openExtrasManagerModal()">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="17" r="2.2"/></svg>
+                Extras &amp; Dips
+              </button>
+              <button type="button" class="btn btn-sm menu-pro-ghost-btn" onclick="openCategoryModal()">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                Kategorie
+              </button>
+              <button type="button" class="btn btn-primary btn-sm menu-pro-primary-btn" onclick="openItemModal()">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                Neues Gericht
+              </button>
+              <button type="button" class="btn btn-sm menu-pro-offers-btn" onclick="switchMenuSubTab('offers')" title="Fixpreis-Angebote erstellen und verwalten">
+                <span aria-hidden="true">🎁</span> Angebot erstellen
+              </button>
+              <button type="button" class="menu-pro-icon-btn menu-pro-reset-btn" onclick="resetDefaultMenu()" title="Standard-Speisekarte wiederherstellen" aria-label="Standard-Speisekarte wiederherstellen">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Speisekarte Sub-Navigation: Gerichte vs. eigenes Rabatt-Aktionen Feld -->
+          <div class="pro-subnav-bar pro-subnav-scroll" id="menuSubNavBar" role="tablist" aria-label="Speisekarte Bereiche">
+            <button type="button" class="pro-subnav-tab active" data-menu-sub="catalog" onclick="switchMenuSubTab('catalog')">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M8.5 8h7"/><path d="M8.5 12h7"/></svg>
+              <span>Gerichte &amp; Kategorien</span>
+            </button>
+            <button type="button" class="pro-subnav-tab" data-menu-sub="discounts" onclick="switchMenuSubTab('discounts')">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+              <span>Rabatt-Aktionen</span>
+              <span class="pro-subnav-badge" id="menuDiscountSubBadge" style="display:none;">0</span>
+            </button>
+            <button type="button" class="pro-subnav-tab" data-menu-sub="offers" onclick="switchMenuSubTab('offers')">
+              <span aria-hidden="true">🎁</span><span>Angebote erstellen</span>
+            </button>
+          </div>
+
+          <!-- SUB-PANEL 1: GERICHTE & KATEGORIEN -->
+          <div id="menuSubPanelCatalog">
+            <div class="menu-mobile-cats-bar" id="menuCategoriesMobilePills" aria-label="Kategorien"></div>
+
+            <div class="menu-pro-layout">
+              <aside class="card menu-pro-cat-card">
+                <div class="menu-pro-cat-head">
+                  <h3>Kategorien</h3>
+                  <span class="menu-pro-cat-count" id="menuCatCountBadge"></span>
+                </div>
+                <div class="menu-pro-cat-list" id="menuCategoriesList"></div>
+              </aside>
+
+              <div class="card menu-pro-items-card">
+                <div class="menu-pro-items-head">
+                  <div class="menu-pro-items-title-wrap">
+                    <h3 id="menuItemsHeading">Gerichte</h3>
+                  </div>
+                  <div class="menu-pro-controls">
+                    <div class="menu-status-filter" id="menuStatusFilterGroup" role="tablist" aria-label="Status-Filter">
+                      <button type="button" class="menu-filter-pill active" data-filter="all" onclick="setAdminMenuStatusFilter('all')">Alle</button>
+                      <button type="button" class="menu-filter-pill" data-filter="active" onclick="setAdminMenuStatusFilter('active')">Aktiv</button>
+                      <button type="button" class="menu-filter-pill" data-filter="soldout" onclick="setAdminMenuStatusFilter('soldout')">Heute aus <span id="menuFilterSoldoutCount"></span></button>
+                    </div>
+                    <div class="menu-pro-search-wrap">
+                      <svg class="menu-pro-search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+                      <input id="adminMenuSearch" type="search" placeholder="Gericht suchen (alle Kategorien)..." oninput="renderAdminMenuItems()" />
+                    </div>
+                  </div>
+                </div>
+                <div id="menuItemsTableWrap"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 2: EIGENES RABATT-AKTIONEN FELD -->
+          <div id="menuSubPanelDiscounts" style="display:none;">
+            <div class="disc-workspace-grid">
+              <!-- Links: Neue Rabatt-Aktion erstellen -->
+              <div class="card disc-panel-card">
+                <div class="disc-panel-head">
+                  <span class="disc-modal-ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                  </span>
+                  <div>
+                    <h3>Neue Rabatt-Aktion festlegen</h3>
+                    <p>Wähle einzelne Gerichte oder eine ganze Kategorie und lege den Rabatt fest.</p>
+                  </div>
+                </div>
+
+                <div class="disc-panel-body">
+                  <!-- Schritt 1 -->
+                  <div class="disc-step-block">
+                    <div class="disc-step-label">1. Was soll rabattiert werden?</div>
+                    <div class="disc-scope-tabs" role="tablist">
+                      <button type="button" class="disc-scope-tab active" data-scope="items" onclick="setDiscountCampaignScope('items')">
+                        Einzelne Gerichte wählen
+                      </button>
+                      <button type="button" class="disc-scope-tab" data-scope="category" onclick="setDiscountCampaignScope('category')">
+                        Ganze Kategorie wählen
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Schritt 2a: Einzelne Gerichte -->
+                  <div class="disc-step-block" id="discItemsSelectorBlock">
+                    <div class="disc-step-head-row">
+                      <div class="disc-step-label">2. Kategorie &amp; Gerichte auswählen</div>
+                      <div class="disc-sel-meta">
+                        <span id="discSelectedCountPill" class="disc-sel-count">0 ausgewählt</span>
+                        <button type="button" class="disc-text-btn" onclick="clearDiscountSelectedItems()">Auswahl leeren</button>
+                      </div>
+                    </div>
+                    <div class="disc-filter-row">
+                      <select id="discItemCategoryFilter" onchange="renderDiscountItemsPicker()">
+                        <option value="all">Alle Kategorien</option>
+                      </select>
+                      <div class="disc-search-wrap">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+                        <input id="discItemSearch" type="search" placeholder="Gericht suchen..." oninput="renderDiscountItemsPicker()" />
+                      </div>
+                    </div>
+                    <div class="disc-items-picker disc-items-picker-tall" id="discItemsPickerList"></div>
+                  </div>
+
+                  <!-- Schritt 2b: Ganze Kategorie -->
+                  <div class="disc-step-block" id="discCategorySelectorBlock" style="display:none;">
+                    <div class="disc-step-label">2. Kategorie wählen</div>
+                    <select id="discTargetCategorySelect" class="disc-cat-select" onchange="renderDiscountLivePreview()"></select>
+                  </div>
+
+                  <!-- Schritt 3: Prozent -->
+                  <div class="disc-step-block">
+                    <div class="disc-step-label">3. Rabatt in Prozent festlegen</div>
+                    <div class="disc-preset-row" id="discPresetRow">
+                      <button type="button" class="disc-preset-pill" data-pct="5" onclick="setDiscountCampaignPct(5)">-5 %</button>
+                      <button type="button" class="disc-preset-pill" data-pct="10" onclick="setDiscountCampaignPct(10)">-10 %</button>
+                      <button type="button" class="disc-preset-pill active" data-pct="15" onclick="setDiscountCampaignPct(15)">-15 %</button>
+                      <button type="button" class="disc-preset-pill" data-pct="20" onclick="setDiscountCampaignPct(20)">-20 %</button>
+                      <button type="button" class="disc-preset-pill" data-pct="25" onclick="setDiscountCampaignPct(25)">-25 %</button>
+                      <button type="button" class="disc-preset-pill" data-pct="30" onclick="setDiscountCampaignPct(30)">-30 %</button>
+                      <div class="disc-custom-pct">
+                        <input id="discCampaignPctInput" type="number" min="0" max="90" step="1" value="15" oninput="onDiscountCampaignPctInput()" aria-label="Eigener Rabatt in Prozent" />
+                        <span>%</span>
+                      </div>
+                    </div>
+                    <div class="disc-period-panel">
+                      <strong>Gültigkeitszeitraum <span>(optional)</span></strong>
+                      <div class="disc-period-fields">
+                        <label>Ab Datum<input id="discValidFrom" type="date"></label>
+                        <label>Bis Datum<input id="discValidUntil" type="date"></label>
+                      </div>
+                      <small>Leer lassen für eine dauerhaft gültige Rabatt-Aktion. Das Enddatum zählt mit.</small>
+                    </div>
+                    <div class="disc-live-preview" id="discLivePreviewBox"></div>
+                  </div>
+
+                  <div class="disc-panel-footer">
+                    <button type="button" class="btn btn-primary disc-apply-btn" id="discApplyBtn" onclick="applyDiscountCampaign()">Rabatt aktivieren</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rechts: Laufende Rabatt-Aktionen -->
+              <div class="card disc-panel-card">
+                <div class="disc-step-head-row" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #f1ece4;">
+                  <div>
+                    <h3 style="font-size:16px;font-weight:800;margin:0;color:#111318;">Aktive Rabatt-Aktionen</h3>
+                    <p style="font-size:12.5px;color:#64748b;margin:2px 0 0;">Sofort sichtbar im Shop &amp; auf der Geschenke-Seite.</p>
+                  </div>
+                  <button type="button" class="disc-clear-all-btn" id="discClearAllBtn" style="display:none;" onclick="clearAllDiscounts()">Alle beenden</button>
+                </div>
+                <div id="discActiveList" class="disc-active-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 3: FIXPREIS-ANGEBOTE -->
+          <div id="menuSubPanelOffers" style="display:none;">
+            <div class="card offer-editor-shell">
+              <div class="offer-editor-intro">
+                <span class="offer-editor-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z"/><path d="M2.5 7h19v4h-19zM12 7v13"/><path d="M12 7H7.5a2.5 2.5 0 1 1 2.2-3.7C10.9 4.2 12 7 12 7Zm0 0h4.5a2.5 2.5 0 1 0-2.2-3.7C13.1 4.2 12 7 12 7Z"/></svg></span>
+                <div><span class="offer-editor-eyebrow">ANGEBOTS-EDITOR</span><h3>Angebot zusammenstellen</h3><p>Gesamtpreis, feste Größen und auswählbare Gerichte übersichtlich in Positionen verwalten.</p></div>
+              </div>
+              <div class="offer-editor-basics">
+                <label class="offer-editor-field">Angebotsname<input id="offerName" maxlength="100" oninput="setOfferField('name',this.value)" placeholder="z. B. Familien-Angebot"></label>
+                <div class="offer-image-field"><span class="offer-image-label">Angebotsbild (optional)</span><div class="offer-image-controls"><img id="offerImagePreview" alt="Bildvorschau für das Angebot" style="display:none"><button type="button" class="btn btn-sm offer-image-upload" onclick="document.getElementById('offerImageFile').click()">Bild hochladen</button><button type="button" class="btn btn-sm offer-image-remove" id="offerImageRemove" style="display:none" onclick="setOfferImage('')">Entfernen</button><input type="file" id="offerImageFile" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none" onchange="uploadOfferImage()"><input type="hidden" id="offerImageUrl" value=""></div><small>Wird neben dem Namen im Kundenmenü angezeigt.</small></div>
+                <label class="offer-editor-field">Gesamtpreis (€)<input id="offerPrice" type="number" min="0.01" step="0.01" oninput="setOfferField('price',this.value)" placeholder="29,90"></label>
+              </div>
+              <section class="offer-schedule-panel">
+                <div class="offer-schedule-head"><strong>Zeitraum &amp; Wochentage <span>(optional)</span></strong><small>Ohne Zeitraum oder ausgewählte Tage ist das Angebot immer gültig. Das Enddatum zählt mit.</small></div>
+                <div class="offer-schedule-dates">
+                  <label class="offer-editor-field">Ab Datum<input id="offerValidFrom" type="date" onchange="setOfferScheduleField('valid_from',this.value)"></label>
+                  <label class="offer-editor-field">Bis Datum<input id="offerValidUntil" type="date" onchange="setOfferScheduleField('valid_until',this.value)"></label>
+                </div>
+                <div class="offer-weekday-wrap"><span>Nur an diesen Tagen</span><div class="offer-weekday-list">
+                  <label><input type="checkbox" value="1" onchange="toggleOfferWeekday(1,this.checked)"><span>Mo</span></label>
+                  <label><input type="checkbox" value="2" onchange="toggleOfferWeekday(2,this.checked)"><span>Di</span></label>
+                  <label><input type="checkbox" value="3" onchange="toggleOfferWeekday(3,this.checked)"><span>Mi</span></label>
+                  <label><input type="checkbox" value="4" onchange="toggleOfferWeekday(4,this.checked)"><span>Do</span></label>
+                  <label><input type="checkbox" value="5" onchange="toggleOfferWeekday(5,this.checked)"><span>Fr</span></label>
+                  <label><input type="checkbox" value="6" onchange="toggleOfferWeekday(6,this.checked)"><span>Sa</span></label>
+                  <label><input type="checkbox" value="0" onchange="toggleOfferWeekday(0,this.checked)"><span>So</span></label>
+                </div></div>
+              </section>
+              <div id="offerGroupsEditor"></div>
+              <div class="offer-editor-actions">
+                <button type="button" class="btn offer-action-secondary" onclick="addOfferGroup()">+ Angebotsposition</button>
+                <button type="button" class="btn btn-primary offer-action-save" onclick="saveAdminOffer(false)">Entwurf speichern</button>
+                <button type="button" class="btn offer-action-preview" onclick="saveAdminOffer(true)">Vorschau im Kundenmenü</button>
+                <button type="button" class="btn offer-action-secondary" onclick="newAdminOffer()">Neues Angebot</button>
+              </div>
+              <p class="offer-editor-footnote">Die Vorschau zeigt das Angebot im Kundenmenü. Einzelpreise der enthaltenen Gerichte werden Kundinnen und Kunden nicht angezeigt.</p>
+            </div>
+            <div class="card offer-admin-list-card">
+              <h3>Gespeicherte Angebote</h3>
+              <div id="adminOffersList">Angebote werden geladen …</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: STATISTIKEN (CLEAN WHITE — LIEFERANDO / WINORDER STIL) -->
+        <section class="tab-panel" id="tab-stats">
+          <div class="clean-page-head">
+            <div>
+              <h2>Statistiken &amp; Auswertung</h2>
+              <p>Grafiken, Online-Zahlungen &amp; Bestseller sauber getrennt auf einen Blick.</p>
+            </div>
+            <button type="button" class="clean-btn-outline" onclick="switchTab('history')">Zu Buchhaltung &amp; Export</button>
+          </div>
+
+          <!-- 3 SAUBERE EINZEL-TABS OBEN (UNTERSTRICHEN) -->
+          <div class="clean-underline-tabs" id="statsMainNavBar" role="tablist" aria-label="Statistiken Bereiche">
+            <button type="button" class="clean-utab active" data-stats-sec="charts" onclick="switchStatsSection('charts')">Grafiken</button>
+            <button type="button" class="clean-utab" data-stats-sec="payments" onclick="switchStatsSection('payments')">Online-Zahlungen</button>
+            <button type="button" class="clean-utab" data-stats-sec="top" onclick="switchStatsSection('top')">Top-Gerichte</button>
+          </div>
+
+          <!-- 1. EXTRA: NUR GRAFIKEN -->
+          <div class="clean-pane active" data-stats-pane="charts">
+            <div class="clean-kpi-row" id="statsSummaryRow"></div>
+
+            <div class="clean-surface">
+              <div class="clean-surface-head">
+                <div>
+                  <h3>Umsatz- &amp; Bestell-Verlauf</h3>
+                  <p>Wöchentlich, monatlich oder jährlich — Balken antippen für Einzelwerte.</p>
+                </div>
+                <div class="clean-chart-controls">
+                  <div class="clean-mini-tabs" id="statsChartPeriodSeg" role="group" aria-label="Zeitraum Grafik">
+                    <button type="button" class="clean-mtab" data-cperiod="weekly" onclick="setStatsChartPeriod('weekly')">Wöchentlich</button>
+                    <button type="button" class="clean-mtab active" data-cperiod="monthly" onclick="setStatsChartPeriod('monthly')">Monatlich</button>
+                    <button type="button" class="clean-mtab" data-cperiod="yearly" onclick="setStatsChartPeriod('yearly')">Jährlich</button>
+                  </div>
+                  <div class="clean-mini-tabs" id="statsChartMetricSeg" role="group" aria-label="Kennzahl Grafik">
+                    <button type="button" class="clean-mtab active" data-cmetric="gross" onclick="setStatsChartMetric('gross')">Umsatz (€)</button>
+                    <button type="button" class="clean-mtab" data-cmetric="orders" onclick="setStatsChartMetric('orders')">Bestellungen</button>
+                    <button type="button" class="clean-mtab" data-cmetric="split" onclick="setStatsChartMetric('split')">Bar / Online</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="statsRevenueChartBox">
+                <div class="chart-empty">Lade Umsatz-Grafiken...</div>
+              </div>
+              <div id="statsChartDetailBar"></div>
+            </div>
+
+            <div class="clean-donuts-row" id="statsDonutGrid"></div>
+          </div>
+
+          <!-- 2. EXTRA: NUR ONLINE-ZAHLUNGEN & GEBÜHREN -->
+          <div class="clean-pane" data-stats-pane="payments" style="display:none;">
+            <div id="statsPaymentFeesSection"></div>
+          </div>
+
+          <!-- 3. EXTRA: NUR TOP-GERICHTE -->
+          <div class="clean-pane" data-stats-pane="top" style="display:none;">
+            <div class="clean-surface">
+              <div class="clean-surface-head">
+                <div>
+                  <h3>Beliebteste Gerichte (Top 10)</h3>
+                  <p>Sortiert nach verkaufter Stückzahl und Gesamtumsatz.</p>
+                </div>
+              </div>
+              <div id="topItemsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: SETTINGS -->
+        <section class="tab-panel" id="tab-settings">
+          <div class="menu-pro-topbar cfg-pro-topbar">
+            <div class="menu-pro-title-block">
+              <div class="menu-pro-title-row">
+                <span class="menu-pro-title-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="17" r="2.2"/></svg>
+                </span>
+                <div>
+                  <h2 class="menu-pro-heading">Laden Konfiguration</h2>
+                  <p class="menu-pro-sub">Übersichtlich aufgeteilt in 5 Bereiche — alles schnell gefunden, ohne endloses Scrollen.</p>
+                </div>
+              </div>
+            </div>
+            <div class="menu-pro-actions">
+              <button type="submit" form="settingsForm" class="btn btn-primary btn-sm menu-pro-primary-btn">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                Einstellungen speichern
+              </button>
+            </div>
+          </div>
+
+          <div class="pro-subnav-bar pro-subnav-scroll" id="settingsSubNavBar" role="tablist" aria-label="Konfiguration Bereiche">
+            <button type="button" class="pro-subnav-tab active" data-cfg-tab="general" onclick="switchSettingsSubTab('general')">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-6 9 6v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Laden &amp; Zeiten</span>
+            </button>
+            <button type="button" class="pro-subnav-tab" data-cfg-tab="media" onclick="switchSettingsSubTab('media')">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18"/></svg>
+              <span>Bilder &amp; Design</span>
+            </button>
+            <button type="button" class="pro-subnav-tab" data-cfg-tab="security" onclick="switchSettingsSubTab('security')">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+              <span>Sicherheit &amp; Zugang</span>
+            </button>
+            <button type="button" class="pro-subnav-tab" data-cfg-tab="notify" onclick="switchSettingsSubTab('notify')">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><polyline points="4 7 12 13 20 7"/></svg>
+              <span>SMS &amp; E-Mail</span>
+            </button>
+            <button type="button" class="pro-subnav-tab" data-cfg-tab="pos" onclick="switchSettingsSubTab('pos')">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Kasse, PLZ &amp; Bewertungen</span>
+            </button>
+            <button type="button" class="pro-subnav-tab" data-cfg-tab="customers" onclick="switchSettingsSubTab('customers')">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="22" y2="13"/><line x1="22" y1="8" x2="17" y2="13"/></svg>
+              <span>Kunden &amp; Sperrliste</span>
+              <span class="pro-subnav-badge red" id="cfgBlockedBadge" style="display:none;">0</span>
+            </button>
+          </div>
+
+          <form id="settingsForm" onsubmit="saveSettings(event)" style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card cfg-card" data-cfg-group="general">
+              <div class="card-header">
+                <h3>Restaurant &amp; Bon-Daten</h3>
+              </div>
+              <div class="form-grid-3">
+                <div class="form-field">
+                  <label>Restaurantname</label>
+                  <input id="set_restaurant_name" />
+                </div>
+                <div class="form-field">
+                  <label>Inhaber</label>
+                  <input id="set_owner_name" />
+                </div>
+                <div class="form-field">
+                  <label>Steuernummer (für Rechnung/Bon)</label>
+                  <input id="set_tax_number" placeholder="z. B. 6025116451" />
+                </div>
+                <div class="form-field">
+                  <label>Straße &amp; Hausnummer</label>
+                  <input id="set_street" />
+                </div>
+                <div class="form-field">
+                  <label>PLZ &amp; Ort</label>
+                  <input id="set_zip_city" />
+                </div>
+                <div class="form-field">
+                  <label>Telefon</label>
+                  <input id="set_phone" />
+                </div>
+                <div class="form-field">
+                  <label>E-Mail</label>
+                  <input id="set_email" />
+                </div>
+                <div class="form-field full-span" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 14px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                    <label style="display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:#14532d;cursor:pointer;margin:0;">
+                      <input type="checkbox" id="set_whatsapp_chat_enabled" checked style="width:18px;height:18px;accent-color:#16a34a;" onchange="updateWhatsAppToggleHint()" />
+                      💬 Live WhatsApp-Chat im Kunden-Portal (An / Aus)
+                    </label>
+                    <span id="waToggleStateBadge" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#16a34a;color:#ffffff;">EIN</span>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <input id="set_whatsapp_number" placeholder="WhatsApp-Nummer, z. B. 0176 12345678 (leer = Restaurant-Telefon)" style="flex:1;min-width:200px;background:#ffffff;" />
+                    <button type="button" class="btn btn-sm" onclick="testWhatsAppLinkFromAdmin()">WhatsApp testen</button>
+                  </div>
+                  <small style="display:block;margin-top:6px;color:#166534;font-size:11.5px;">
+                    Wenn <strong>EIN</strong>, sehen Kunden neben ihrem Bestellstatus den grünen WhatsApp-Live-Chat-Button. Wenn <strong>AUS</strong>, wird er komplett ausgeblendet.
+                  </small>
+                </div>
+                <div class="form-field">
+                  <label>Standard-Lieferzeit (Min.)</label>
+                  <input id="set_estimated_delivery_min" type="number" min="10" max="90" />
+                </div>
+                <div class="form-field">
+                  <label>Standard-Abholzeit (Min.)</label>
+                  <input id="set_estimated_pickup_min" type="number" min="10" max="90" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="general">
+              <div class="card-header">
+                <h3>Hinweistexte auf der Website (Urlaub, Aktionen &amp; Hinweise)</h3>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Beide Felder erscheinen nur auf der Kunden-Website, wenn du hier etwas hineinschreibst. Leer lassen = komplett ausgeblendet.
+              </p>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label>Obere Hinweisleiste (ganz oben links, z. B. Urlaub / Feiertag)</label>
+                  <input id="set_top_notice_text" placeholder="z. B. Betriebsurlaub 24.12.–26.12. – ab 27.12. wieder da!" />
+                </div>
+                <div class="form-field">
+                  <label>Hinweis-Feld gegenüber Lieferung / Abholung</label>
+                  <input id="set_mode_opposite_note" placeholder="z. B. Ab 30 € eine 1L Cola gratis!" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="media">
+              <div class="card-header">
+                <h3>Logo, Hauptbild &amp; Bild-Slider</h3>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Ändere jederzeit dein Logo und dein Hauptbild. Wenn du mehrere Hauptbilder hinzufügst und den Slider aktivierst, wechseln die Bilder automatisch.
+              </p>
+
+              <!-- Logo editor -->
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:14px;">
+                <img id="adminLogoPreview" src="/images/feuerstein-logo.png" alt="Logo Vorschau" style="width:74px;height:74px;object-fit:contain;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:6px;" />
+                <div style="flex:1;min-width:220px;">
+                  <label style="display:block;font-size:12.5px;font-weight:500;margin-bottom:5px;">Restaurant-Logo</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input id="set_logo_url" style="flex:1;min-width:180px;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" placeholder="/images/feuerstein-logo.png" oninput="updateAdminLogoPreview()" />
+                    <label class="btn btn-sm" style="cursor:pointer;">
+                      Logo hochladen
+                      <input type="file" id="adminLogoUpload" accept="image/*" style="display:none;" onchange="uploadAdminLogo(event)" />
+                    </label>
+                    <button type="button" class="btn btn-sm" onclick="resetAdminLogo()">Standard</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hero Slider controls -->
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_hero_slider_enabled" /> Bild-Slider (Slideshow) aktivieren
+                </label>
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                  <label for="set_hero_slider_interval_sec">Wechsel alle</label>
+                  <input id="set_hero_slider_interval_sec" type="number" min="2" max="30" value="5" style="width:68px;padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" />
+                  <span>Sek.</span>
+                </div>
+              </div>
+
+              <div id="adminHeroImagesList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:12px;"></div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                  + Hauptbild(er) hochladen
+                  <input type="file" id="adminHeroUpload" accept="image/*" multiple style="display:none;" onchange="uploadAdminHeroImages(event)" />
+                </label>
+                <input id="adminHeroUrlInput" placeholder="Oder Bild-URL einfügen (https://...)" style="flex:1;min-width:200px;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" />
+                <button type="button" class="btn btn-sm" onclick="addHeroImageByUrl()">URL hinzufügen</button>
+              </div>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="media">
+              <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <h3>Kategorie-Bilder (Banner über jeder Kategorie)</h3>
+                <button type="button" class="btn btn-sm" onclick="loadAdminMenu()">Aktualisieren</button>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Jede Kategorie auf der Speisekarte hat ihr eigenes Bannerbild. Lade hier direkt ein neues Foto hoch oder füge eine URL ein – Änderungen werden <strong>sofort</strong> auf der Website übernommen.
+              </p>
+              <div id="adminCategoryImagesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;"></div>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="media">
+              <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <h3>Artikel-Bilder (jedes Gericht &amp; jedes Getränk einzeln ändern)</h3>
+                <span id="adminItemImagesCount" style="font-size:12px;color:#6b7280;"></span>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Hier können Sie für <strong>jeden einzelnen Artikel</strong> (Pizza, Calzone, Baguette, Rollo, Snacks, Dips, Getränke &amp; Eis) Ihr eigenes Foto hochladen, per URL einfügen, entfernen oder auf das Standardbild zurücksetzen – Änderungen sind <strong>sofort</strong> auf der Website aktiv.
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+                <select id="adminItemImagesCatFilter" onchange="renderAdminItemImagesManager()" style="padding:8px 10px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;background:#fff;min-width:210px;">
+                  <option value="all">Alle Kategorien anzeigen</option>
+                </select>
+                <input id="adminItemImagesSearch" type="search" oninput="renderAdminItemImagesManager()" placeholder="Artikel suchen (z. B. Salami, Döner, Cola, Beck's)..." style="flex:1;min-width:220px;padding:8px 12px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;" />
+              </div>
+              <div id="adminItemImagesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px;max-height:580px;overflow-y:auto;padding-right:4px;"></div>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="general">
+              <div class="card-header">
+                <h3>Zeitschaltuhr &amp; Öffnungszeiten (Lieferung &amp; Abholung)</h3>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Die automatische Zeitschaltuhr zeigt Kunden live an, wie lange noch geöffnet ist bzw. wann der Laden wieder öffnet – und synchronisiert sich automatisch mit der Fußzeile.
+              </p>
+              <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;">
+                  <input type="checkbox" id="set_auto_schedule_enabled" checked /> Automatische Zeitschaltuhr aktiv
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;">
+                  <input type="checkbox" id="set_allow_preorder_when_closed" checked /> Vorbestellungen erlauben, wenn geschlossen
+                </label>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="data-table" style="width:100%;font-size:13px;">
+                  <thead>
+                    <tr>
+                      <th>Wochentag</th>
+                      <th>Ruhetag</th>
+                      <th>Öffnet (Uhr)</th>
+                      <th>Schließt (Uhr)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminScheduleTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="general">
+              <div class="card-header">
+                <h3>Rabatte (Abholung &amp; Lieferung)</h3>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Stelle hier den Rabatt für <strong>Abholung</strong> (Standard 10 %) und optional für <strong>Lieferung</strong> (0 = kein Rabatt) ein. Änderungen gelten sofort auf der Website und im Warenkorb.
+              </p>
+              <div class="form-grid-3">
+                <div class="form-field">
+                  <label>Abholrabatt (%)</label>
+                  <input id="set_pickup_discount_percent" type="number" min="0" max="80" step="0.5" value="10" />
+                </div>
+                <div class="form-field">
+                  <label>Lieferrabatt (% · 0 = aus)</label>
+                  <input id="set_delivery_discount_percent" type="number" min="0" max="80" step="0.5" value="0" />
+                </div>
+                <div class="form-field">
+                  <label>Standard-Liefergebühr (€)</label>
+                  <input id="set_delivery_fee" type="number" min="0" max="50" step="0.1" value="1.00" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="security">
+              <div class="card-header">
+                <h3>Zugang, 2-Faktor-Schutz (2FA) &amp; Passwort-OTP</h3>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Alle Zahlungsarten (Bar, EC, PayPal, Apple Pay, Google Pay, Klarna Sofort, Visa/Mastercard, Stripe) finden Sie links unter <button type="button" class="btn btn-sm" style="margin-left:4px;" onclick="switchTab('payments')">Zahlungen öffnen</button>.
+              </p>
+
+              <!-- 2-Faktor-Authentifizierung (2FA) Box -->
+              <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:13px 14px;margin-bottom:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                  <label style="display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:#9a3412;cursor:pointer;margin:0;">
+                    <input type="checkbox" id="set_admin_2fa_enabled" style="width:18px;height:18px;accent-color:#ea580c;" onchange="updateAdmin2faBadge()" />
+                    2-Faktor-Authentifizierung (2FA) beim Admin-Login
+                  </label>
+                  <span id="admin2faStateBadge" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#64748b;color:#ffffff;">AUS</span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                  <input id="set_admin_security_email" type="email" placeholder="Sicherheits-E-Mail für 2FA & Passwort-Codes (leer = Laden-E-Mail)" style="flex:1;min-width:220px;background:#ffffff;" />
+                  <button type="button" class="btn btn-sm" id="btnTestSecEmail" onclick="testAdminSecurityEmail()">Test-E-Mail senden</button>
+                </div>
+                <small id="secEmailTestStatus" style="display:block;margin:-4px 0 8px;font-size:12px;font-weight:600;"></small>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#7c2d12;cursor:pointer;">
+                  <input type="checkbox" id="set_admin_pw_change_require_otp" checked style="accent-color:#ea580c;" />
+                  Passwortänderung immer nur mit 6-stelligem E-Mail-Bestätigungscode (OTP) erlauben
+                </label>
+                <small style="display:block;margin-top:6px;color:#9a3412;font-size:11.5px;">
+                  Hinweis: Für den Versand der E-Mail-Codes bitte unten im Bereich <strong>E-Mail-Bestätigung (SMTP)</strong> einmalig Ihren E-Mail-Server (z. B. Gmail / IONOS / Strato) eintragen &amp; speichern.
+                </small>
+              </div>
+
+              <!-- Passwortänderung mit E-Mail-OTP-Bestätigung -->
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label>Neues Admin-Passwort (mind. 8 Zeichen, leer = unverändert)</label>
+                  <input id="set_admin_password" type="password" placeholder="Neues sicheres Passwort..." autocomplete="new-password" />
+                </div>
+                <div class="form-field">
+                  <label>6-stelliger E-Mail-Bestätigungscode (für Passwortänderung)</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input id="set_admin_password_otp" type="text" inputmode="numeric" maxlength="6" placeholder="Code aus E-Mail" style="flex:1;letter-spacing:2px;font-weight:700;" />
+                    <button type="button" class="btn btn-sm btn-primary" id="btnSendPwOtp" onclick="sendAdminPasswordOtp()">Code senden</button>
+                  </div>
+                  <small id="adminPwOtpHint" style="color:#64748b;font-size:11.5px;margin-top:4px;display:block;">
+                    Vor dem Speichern eines neuen Passworts erst auf „Code senden“ klicken.
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="notify">
+              <div class="card-header">
+                <h3>SMS- &amp; E-Mail-Benachrichtigungen + Handy-OTP</h3>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Kunden erhalten bei jeder Bestellung automatisch eine <strong>SMS auf ihre Handynummer</strong> und – sofern angegeben – zusätzlich eine <strong>Bestellbestätigung per E-Mail</strong>.
+              </p>
+
+              <!-- Automatische Benachrichtigungen -->
+              <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_sms_order_confirmation_enabled" checked /> Bestellbestätigung automatisch per SMS an Handynummer senden
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;">
+                  <input type="checkbox" id="set_email_order_confirmation_enabled" checked /> Bestellbestätigung zusätzlich per E-Mail senden (wenn Kunde E-Mail angibt)
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;">
+                  <input type="checkbox" id="set_notify_on_accept_enabled" checked /> Auch bei Annahme (mit Liefer-/Abholzeit) &amp; „Unterwegs“ per SMS/E-Mail informieren
+                </label>
+              </div>
+
+              <!-- Stempelkarte / Treueprogramm (jetzt AUS, zukünftig per 1 Klick aktivierbar) -->
+              <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:12px 14px;margin-bottom:16px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#166534;">
+                  <input type="checkbox" id="set_stamp_card_enabled" /> Stempelkarte / Treueprogramm für Kunden aktivieren (aktuell AUS – zukünftig einschaltbar)
+                </label>
+                <p style="font-size:12px;color:#15803d;margin:5px 0 10px;">
+                  Sobald aktiv, sammeln Kunden online &amp; an der Kasse Stempel. Ist die Karte voll (oder weisen Sie im Tab <strong>„Stempel &amp; Kasse“</strong> direkt ein Gratis-Gericht wie z. B. <em>Baguette Chicken Ananas</em> zu), wird der Artikelpreis automatisch von der nächsten Rechnung abgezogen!
+                </p>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label>Benötigte Stempel für Prämie (z. B. 10)</label>
+                    <input id="set_stamp_card_goal" type="number" min="2" max="50" value="10" />
+                  </div>
+                  <div class="form-field">
+                    <label>Mindestbestellwert je Stempel (€)</label>
+                    <input id="set_stamp_card_min_order" type="number" min="0" step="0.5" value="15" />
+                  </div>
+                  <div class="form-field">
+                    <label>Prämien-Art (automatischer Abzug auf nächster Rechnung)</label>
+                    <select id="set_stamp_card_reward_type" onchange="toggleStampRewardTypeFields()">
+                      <option value="free_item">Bestimmter Gratis-Artikel (z. B. Baguette Chicken Ananas)</option>
+                      <option value="free_category">1 Gratis-Gericht nach Wahl aus Kategorie (z. B. alle Baguettes)</option>
+                      <option value="fixed_euro">Fester Euro-Abzug auf die nächste Rechnung</option>
+                    </select>
+                  </div>
+                  <div class="form-field" id="stampRewardItemField">
+                    <label>Gratis-Gericht auswählen</label>
+                    <select id="set_stamp_card_reward_item_id"></select>
+                  </div>
+                  <div class="form-field" id="stampRewardCatField" style="display:none;">
+                    <label>Gratis-Kategorie auswählen</label>
+                    <select id="set_stamp_card_reward_category_slug"></select>
+                  </div>
+                  <div class="form-field" id="stampRewardEuroField" style="display:none;">
+                    <label>Fester Abzug (€)</label>
+                    <input id="set_stamp_card_reward_amount" type="number" min="1" max="100" step="0.1" value="9.90" />
+                  </div>
+                  <div class="form-field full-span">
+                    <label>Prämien-Text (Anzeige auf Stempelkarte)</label>
+                    <input id="set_stamp_card_reward_text" placeholder="z. B. 1 Gratis-Baguette Chicken Ananas" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- OTP Option (jetzt AUS, später jederzeit per Klick aktivierbar) -->
+              <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:12px 14px;margin-bottom:16px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#9a3412;">
+                  <input type="checkbox" id="set_otp_enabled" /> Handy-OTP beim Bestellen aktivieren (SMS-Bestätigungscode – aktuell AUS)
+                </label>
+                <p style="font-size:12px;color:#7c2d12;margin:5px 0 10px;">
+                  Wenn Sie diese Option später einschalten, muss jeder Kunde vor dem Absenden der Bestellung seine Handynummer mit einem 6-stelligen SMS-Code bestätigen (Schutz vor Spaßbestellungen).
+                </p>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label>OTP-Code Gültigkeit (Minuten)</label>
+                    <input id="set_otp_expiry_minutes" type="number" min="2" max="30" value="10" />
+                  </div>
+                  <div class="form-field">
+                    <label>OTP-SMS Textvorlage ({{CODE}} &amp; {{MIN}})</label>
+                    <input id="set_otp_sms_template" placeholder="Ihr Pizzeria Feuerstein Bestätigungs-Code lautet: {{CODE}} (gültig {{MIN}} Min.)" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- SMS-Gateway (seven.io / Twilio) -->
+              <h4 style="font-size:13.5px;font-weight:600;color:#111827;margin:0 0 8px;">SMS-Gateway (für Bestell-SMS &amp; Handy-OTP)</h4>
+              <div class="form-grid-2" style="margin-bottom:10px;">
+                <div class="form-field">
+                  <label>SMS-Anbieter</label>
+                  <select id="set_sms_provider" onchange="toggleSmsProviderFields()">
+                    <option value="seven">seven.io (Deutschland – empfohlen, eigener Absendername)</option>
+                    <option value="twilio">Twilio (International)</option>
+                  </select>
+                </div>
+                <div class="form-field sms-seven-field">
+                  <label>SMS-Absendername (max. 11 Zeichen)</label>
+                  <input id="set_sms_sender_name" maxlength="11" placeholder="Feuerstein" />
+                </div>
+                <div class="form-field full-span sms-seven-field">
+                  <label>seven.io API-Key</label>
+                  <input id="set_sms_seven_api_key" type="password" placeholder="API-Key aus seven.io Konto..." />
+                </div>
+                <div class="form-field sms-twilio-field" style="display:none;">
+                  <label>Twilio Account SID</label>
+                  <input id="set_sms_twilio_sid" placeholder="ACxxxxxxxxxxxxxxxx" />
+                </div>
+                <div class="form-field sms-twilio-field" style="display:none;">
+                  <label>Twilio Auth Token</label>
+                  <input id="set_sms_twilio_token" type="password" placeholder="Auth Token..." />
+                </div>
+                <div class="form-field full-span sms-twilio-field" style="display:none;">
+                  <label>Twilio Absender-Telefonnummer (z. B. +49...)</label>
+                  <input id="set_sms_twilio_from" placeholder="+49..." />
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+                <input id="testSmsPhoneInput" placeholder="Test-Handynummer (z. B. 0176...)" style="flex:1;min-width:200px;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" />
+                <button type="button" class="btn btn-sm" onclick="sendAdminTestSms()">Test-SMS senden</button>
+              </div>
+
+              <!-- E-Mail Versand (Gmail Web-App HTTPS / Brevo / Resend / SMTP) -->
+              <h4 style="font-size:13.5px;font-weight:700;color:#111827;margin:0 0 10px;padding-top:12px;border-top:1px solid #e5e7eb;">E-Mail-Versand (Gmail HTTPS, Brevo/Resend API oder SMTP)</h4>
+              <div class="form-field" style="margin-bottom:10px;">
+                <label>E-Mail-Versandmethode</label>
+                <select id="set_email_provider" onchange="toggleEmailProviderFields()">
+                  <option value="gmail_webapp">Gmail Web-App (HTTPS Port 443 – Empfohlen für Railway &amp; Gmail, 0 €)</option>
+                  <option value="brevo">Brevo API (HTTPS Port 443 – 300 Mails/Tag gratis)</option>
+                  <option value="resend">Resend API (HTTPS Port 443 – 100 Mails/Tag gratis)</option>
+                  <option value="smtp">Klassisches SMTP (Port 587 / 465)</option>
+                </select>
+              </div>
+
+              <!-- 1) GMAIL WEB-APP (HTTPS Port 443) -->
+              <div class="email-provider-box email-prov-gmail_webapp" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;">
+                <div style="font-size:12.5px;color:#0f172a;margin-bottom:10px;line-height:1.45;">
+                  <strong>Funktioniert IMMER auf Railway Pro</strong> (läuft über HTTPS Port 443 direkt über Ihr eigenes Gmail — 0 € &amp; keine blockierten SMTP-Ports!):
+                  <ol style="margin:6px 0 8px 18px;padding:0;">
+                    <li>Öffnen Sie <a href="https://script.google.com" target="_blank" rel="noopener" style="color:#ea580c;font-weight:700;">script.google.com</a> → <strong>Neues Projekt</strong>.</li>
+                    <li>Unten auf <strong>„Skript kopieren“</strong> klicken und komplett in den Editor einfügen.</li>
+                    <li>Oben rechts <strong>Bereitstellen → Neue Bereitstellung → Web-App</strong> → <em>Ausführen als: Ich</em> · <em>Zugriff: Jeder</em> → <strong>Bereitstellen</strong>.</li>
+                    <li>Die fertige <strong>Web-App-URL</strong> (<code>https://script.google.com/macros/s/.../exec</code>) hier einfügen &amp; speichern.</li>
+                  </ol>
+                  <button type="button" class="btn btn-sm" onclick="copyGmailWebAppScript()">Google Apps Script kopieren</button>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label>Gmail Web-App URL (https://script.google.com/.../exec)</label>
+                    <input id="set_gmail_webapp_url" placeholder="https://script.google.com/macros/s/.../exec" />
+                  </div>
+                  <div class="form-field">
+                    <label>Geheimer Schlüssel (optional, muss im Skript gleich sein)</label>
+                    <input id="set_gmail_webapp_secret" type="password" placeholder="z. B. feuerstein2026 (oder leer lassen)" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2) BREVO / RESEND HTTPS API -->
+              <div class="email-provider-box email-prov-api" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;">
+                <div class="form-field">
+                  <label id="emailApiKeyLabel">API-Key (HTTPS Port 443 – funktioniert immer auf Railway)</label>
+                  <input id="set_email_api_key" type="password" placeholder="API-Key einfügen..." />
+                </div>
+              </div>
+
+              <!-- 3) KLASSISCHES SMTP -->
+              <div class="form-grid-2 email-provider-box email-prov-smtp" style="margin-bottom:10px;">
+                <div class="form-field">
+                  <label>SMTP-Server (Host)</label>
+                  <input id="set_smtp_host" placeholder="z. B. smtp.gmail.com" />
+                </div>
+                <div class="form-field">
+                  <label>SMTP-Port (587 oder 465)</label>
+                  <input id="set_smtp_port" type="number" value="587" />
+                </div>
+                <div class="form-field">
+                  <label>SMTP-Benutzername / E-Mail</label>
+                  <input id="set_smtp_user" placeholder="pizzeria.feuerstein@web.de" />
+                </div>
+                <div class="form-field">
+                  <label>SMTP-Passwort / App-Passwort</label>
+                  <input id="set_smtp_pass" type="password" placeholder="Passwort..." />
+                </div>
+              </div>
+
+              <!-- GEMEINSAME ABSENDER-FELDER -->
+              <div class="form-grid-2" style="margin-bottom:10px;">
+                <div class="form-field">
+                  <label>Absender-E-Mail</label>
+                  <input id="set_smtp_from_email" placeholder="deinname@gmail.com" />
+                </div>
+                <div class="form-field">
+                  <label>Absender-Name</label>
+                  <input id="set_smtp_from_name" placeholder="Pizzeria Feuerstein" />
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input id="testEmailAddrInput" type="email" placeholder="Test-E-Mail-Adresse (z. B. pizzeria.feuerstein@web.de)" style="flex:1;min-width:220px;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" />
+                <button type="button" class="btn btn-sm" id="btnSendSmtpTestEmail" onclick="sendAdminTestEmail()">Test-E-Mail senden</button>
+              </div>
+              <small id="smtpTestEmailStatus" style="display:block;margin-top:6px;font-size:12px;font-weight:600;"></small>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="pos">
+              <div class="card-header">
+                <h3>80mm Bon-Drucker Ränder &amp; Breite</h3>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Standard 80mm-Thermodrucker haben ca. 72 mm nutzbare Druckbreite. Mit 68 mm Breite und 5 mm linkem Rand werden keine Anfangsbuchstaben abgeschnitten. Bei Bedarf hier millimetergenau anpassen.
+              </p>
+              <div class="form-grid-3">
+                <div class="form-field">
+                  <label>Druckbreite (mm)</label>
+                  <input id="set_print_width_mm" type="number" min="52" max="78" value="68" />
+                </div>
+                <div class="form-field">
+                  <label>Linker Rand / Einzug (mm)</label>
+                  <input id="set_print_margin_left_mm" type="number" min="0" max="15" value="5" />
+                </div>
+                <div class="form-field">
+                  <label>Rechter Rand (mm)</label>
+                  <input id="set_print_margin_right_mm" type="number" min="0" max="12" value="3" />
+                </div>
+                <div class="form-field">
+                  <label>Schriftgröße Bon (px)</label>
+                  <input id="set_print_font_size_px" type="number" min="9" max="14" value="11" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card cfg-card" data-cfg-group="pos">
+              <div class="card-header">
+                <h3>WinOrder-Kassen-Schnittstelle (REST-API)</h3>
+              </div>
+              <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
+                Bestellungen von deiner Website automatisch direkt in <strong>WinOrder (ab v5 bis WinOrder 10)</strong> empfangen und Lieferzeiten zurück an den Kunden senden.
+              </p>
+              <div class="form-grid-2">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;" class="full-span">
+                  <input type="checkbox" id="set_winorder_enabled" /> WinOrder REST-Schnittstelle aktiv (nur einschalten, wenn starkes Kennwort gesetzt ist)
+                </label>
+                <div class="form-field full-span">
+                  <label>WinOrder Webservice-URL (in WinOrder eintragen)</label>
+                  <div style="display:flex;gap:8px;">
+                    <input id="winorderEndpointDisplay" readonly style="flex:1;background:#f9fafb;color:#111827;" />
+                    <button type="button" class="btn btn-sm" onclick="copyWinOrderUrl()">Kopieren</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>WinOrder Benutzername</label>
+                  <input id="set_winorder_username" value="feuerstein" />
+                </div>
+                <div class="form-field">
+                  <label>WinOrder Kennwort (mind. 8 Zeichen, sicher)</label>
+                  <div style="display:flex;gap:6px;">
+                    <input id="set_winorder_password" type="text" placeholder="Starkes Kennwort setzen oder generieren..." value="" style="flex:1;" />
+                    <button type="button" class="btn btn-sm" onclick="generateStrongWinOrderPassword()" title="Sicheres 16-stelliges Kennwort erzeugen">Erzeugen</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>Filial-ID (StoreID)</label>
+                  <input id="set_winorder_store_id" value="1" />
+                </div>
+                <div class="form-field">
+                  <label>Letzter Abruf durch WinOrder</label>
+                  <input id="winorderLastPollDisplay" readonly style="background:#f9fafb;color:#4b5563;" value="Noch kein Abruf" />
+                </div>
+              </div>
+            </div>
+
+            <div class="cfg-save-footer">
+              <button type="submit" class="btn btn-primary btn-lg menu-pro-primary-btn">Einstellungen speichern</button>
+            </div>
+          </form>
+
+          <!-- PLZ-WEISE LIEFERGEBÜHREN & MINDESTBESTELLWERT -->
+          <div class="card cfg-card" data-cfg-group="pos" style="margin-top:16px;">
+            <div class="card-header">
+              <div>
+                <h3>Liefergebühren nach PLZ verwalten</h3>
+                <p style="font-size:12.5px;color:#6b7280;margin-top:2px;">
+                  Hier kannst du für jede Postleitzahl eigene Liefergebühren &amp; Mindestbestellwerte festlegen oder neue PLZ hinzufügen.
+                </p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openZoneModal()">+ Neue PLZ hinzufügen</button>
+                <button type="button" class="btn btn-sm" onclick="switchTab('delivery')">Straßen verwalten</button>
+              </div>
+            </div>
+            <div id="settingsZonesFeesContainer"></div>
+          </div>
+
+          <!-- KUNDENBEWERTUNGEN SUCHEN & LÖSCHEN (NACH BESTELLNUMMER, NAME ODER ADRESSE) -->
+          <div class="card cfg-card" data-cfg-group="pos" style="margin-top:16px;">
+            <div class="card-header">
+              <div>
+                <h3>Kundenbewertungen verwalten &amp; löschen</h3>
+                <p style="font-size:12.5px;color:#6b7280;margin-top:2px;">
+                  Suche gezielt nach <strong>Bestellnummer</strong>, <strong>Name</strong> oder <strong>Lieferadresse</strong>, um missbräuchliche Bewertungen zu finden und zu löschen.
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="loadAdminReviews()">Aktualisieren</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+              <input
+                id="adminReviewSearchInput"
+                placeholder="Suchen nach Bestellnummer (z. B. FS-1001), Name oder Adresse..."
+                oninput="renderAdminReviews()"
+                style="flex:1;min-width:240px;padding:9px 12px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;"
+              />
+            </div>
+            <div id="adminReviewsList"></div>
+          </div>
+
+          <!-- KUNDENKONTEN VERWALTEN, BLOCKIEREN & LÖSCHEN -->
+          <div class="card cfg-card" data-cfg-group="customers" style="display:none;">
+            <div class="cust-mgmt-head">
+              <div>
+                <h3>Registrierte Kundenkonten</h3>
+                <p>Kundenkonten sperren (sofortiger Login- &amp; Bestell-Stopp inkl. Telefonnummer) oder vollständig löschen.</p>
+                <div class="menu-pro-stats" id="adminCustomersStats" style="margin-top:10px;"></div>
+              </div>
+              <button type="button" class="btn btn-sm menu-pro-ghost-btn" onclick="loadAdminCustomers()">Aktualisieren</button>
+            </div>
+
+            <div class="cust-mgmt-toolbar">
+              <div class="menu-status-filter" id="adminCustStatusFilter" role="tablist" aria-label="Kunden-Filter">
+                <button type="button" class="menu-filter-pill active" data-cust-filter="all" onclick="setAdminCustFilter('all')">Alle</button>
+                <button type="button" class="menu-filter-pill" data-cust-filter="active" onclick="setAdminCustFilter('active')">Aktiv</button>
+                <button type="button" class="menu-filter-pill" data-cust-filter="blocked" onclick="setAdminCustFilter('blocked')">Gesperrt</button>
+              </div>
+              <div class="menu-pro-search-wrap cust-mgmt-search">
+                <svg class="menu-pro-search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+                <input id="adminCustSearchInput" type="search" placeholder="Nach Name, Telefon, E-Mail oder Straße suchen..." oninput="renderAdminCustomersList()" />
+              </div>
+            </div>
+
+            <div id="adminCustomersList" class="cust-mgmt-list"></div>
+          </div>
+
+          <!-- SPERRLISTE (TELEFONNUMMERN & E-MAILS — AUCH FÜR GÄSTE) -->
+          <div class="card cfg-card" data-cfg-group="customers" style="display:none;margin-top:16px;">
+            <div class="cust-mgmt-head">
+              <div>
+                <h3>Sperrliste (Telefonnummern &amp; E-Mails)</h3>
+                <p>Blockiert Online-Bestellungen &amp; Neuregistrierungen dauerhaft — funktioniert auch bei Gast-Bestellern ohne Konto.</p>
+              </div>
+            </div>
+
+            <div class="block-add-box">
+              <div class="block-add-grid">
+                <div class="form-field">
+                  <label>Telefonnummer</label>
+                  <input id="blockNewPhone" type="tel" placeholder="z. B. 0176 12345678" />
+                </div>
+                <div class="form-field">
+                  <label>E-Mail (optional)</label>
+                  <input id="blockNewEmail" type="email" placeholder="z. B. name@beispiel.de" />
+                </div>
+                <div class="form-field">
+                  <label>Name (optional)</label>
+                  <input id="blockNewName" type="text" placeholder="z. B. Max Mustermann" />
+                </div>
+                <div class="form-field">
+                  <label>Grund</label>
+                  <input id="blockNewReason" type="text" placeholder="z. B. Spaßbestellung / nicht abgeholt" />
+                </div>
+              </div>
+              <div class="block-add-actions">
+                <button type="button" class="btn btn-sm cust-block-btn" onclick="addManualBlockEntry()">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>
+                  Jetzt sperren
+                </button>
+              </div>
+            </div>
+
+            <div id="adminBlockedList" class="cust-mgmt-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 7: DESKTOP APP, HANDY-APP & WINORDER -->
+        <section class="tab-panel" id="tab-desktop">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <h3>WinOrder Auto-Bridge (funktioniert mit JEDER WinOrder-Version!)</h3>
+            </div>
+            <p style="color:#4b5563;font-size:13.5px;margin-bottom:10px;">
+              <strong>Wichtig:</strong> In WinOrder lassen sich unter „Online-Shops“ oft nur vorgegebene Portale auswählen. Trotzdem überwacht <strong>jedes WinOrder</strong> automatisch seinen lokalen Eingangsordner (<code>C:\ProgramData\PixelPlanet\WinOrder...\EShop\Incoming</code>).
+            </p>
+            <p style="color:#4b5563;font-size:13px;margin-bottom:12px;">
+              <strong>So funktioniert die Auto-Bridge:</strong> Unsere kleine Windows-PC-App läuft auf deinem WinOrder-Kassen-PC im Hintergrund. Sobald ein Kunde auf deiner Website bestellt, legt unsere PC-App innerhalb von 1 Sekunde automatisch die offizielle <code>.xml</code>-Bestelldatei in deinen WinOrder-Ordner <code>EShop\Incoming</code> → <strong>WinOrder öffnet die Bestellung sofort im Shop-Moderator und druckt wie gewohnt!</strong>
+            </p>
+
+            <!-- Shown interactively inside the Windows PC-App -->
+            <div id="winorderBridgeBox" style="display:none;background:#f9fafb;border:1px solid #d1d5db;border-radius:8px;padding:14px;margin-bottom:12px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;margin-bottom:12px;">
+                <input type="checkbox" id="woBridgeEnabled" /> Neue Online-Bestellungen automatisch in WinOrder (EShop\Incoming) ablegen
+              </label>
+
+              <div class="form-field" style="margin-bottom:10px;">
+                <label>WinOrder Eingangsordner (EShop\Incoming)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input id="woBridgeDir" style="flex:1;min-width:220px;" placeholder="C:\ProgramData\PixelPlanet\WinOrder6\EShop\Incoming" />
+                  <button type="button" class="btn btn-sm" onclick="detectWinOrderFolderUI()">Automatisch suchen</button>
+                  <button type="button" class="btn btn-sm" onclick="pickWinOrderFolderUI()">Ordner wählen...</button>
+                </div>
+              </div>
+
+              <div class="form-field" style="margin-bottom:12px;">
+                <label>Optional: WinOrder lokaler Webserver (falls aktiviert)</label>
+                <input id="woBridgeLocalUrl" placeholder="z. B. http://localhost/sendorder (leer lassen bei Ordner-Übergabe)" />
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveWinOrderBridgeUI()">Bridge-Einstellungen speichern</button>
+                <button type="button" class="btn btn-sm" onclick="testWinOrderBridgeUI()">Test-Bestellung an WinOrder senden</button>
+              </div>
+              <div id="woBridgeStatus" style="margin-top:8px;font-size:12.5px;color:#374151;"></div>
+            </div>
+
+            <div id="winorderBridgeBrowserHint" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#92400e;margin-bottom:10px;">
+              Hinweis: Für die automatische Übergabe an WinOrder lade unten <strong>„Nur PC-App herunterladen (.zip)“</strong> direkt auf deinen WinOrder-PC herunter und starte <code>Start-Pizzeria-App.bat</code>. Danach erscheint hier direkt der Knopf <strong>„WinOrder-Ordner automatisch suchen“</strong>.
+            </div>
+
+            <details style="font-size:12.5px;color:#4b5563;">
+              <summary style="cursor:pointer;font-weight:500;">Alternative: Direkte WinOrder REST-API (falls deine WinOrder-Lizenz eigene REST-Shops erlaubt)</summary>
+              <ol style="padding-left:18px;margin-top:8px;line-height:1.65;">
+                <li>WinOrder: <strong>Optionen → Einstellungen → Online-Shops → Neu</strong> → Übertragungsart: <strong>WinOrder-Webservice (REST)</strong></li>
+                <li>Webservice-URL: <code id="winorderGuideUrl" style="background:#f3f4f6;padding:2px 6px;border-radius:4px;"></code></li>
+                <li>Benutzername &amp; Kennwort aus <strong>Einstellungen</strong> eintragen (Standard: <code>feuerstein</code> / <code>feuerstein2026</code>)</li>
+              </ol>
+            </details>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <h3>Handy-App installieren (iPhone &amp; Android)</h3>
+            </div>
+            <p style="color:#4b5563;font-size:13.5px;margin-bottom:12px;">
+              Das Kassenterminal funktioniert komplett auf dem Smartphone und Tablet wie eine eigene App (inkl. Vollbild-Bestellpopup, 90-Min.-Zeitwahl, Bon-Druck und Google-Maps-Navigation):
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px;">
+              <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px;">
+                <strong style="display:block;margin-bottom:4px;">Android (Chrome)</strong>
+                <p style="font-size:12.5px;color:#4b5563;">Öffne diese Seite (<code>/admin</code>) in Chrome, tippe oben rechts auf das Menü (⋮) und wähle <strong>„App installieren“</strong> bzw. <strong>„Zum Startbildschirm hinzufügen“</strong>.</p>
+              </div>
+              <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px;">
+                <strong style="display:block;margin-bottom:4px;">iPhone / iPad (Safari)</strong>
+                <p style="font-size:12.5px;color:#4b5563;">Öffne diese Seite (<code>/admin</code>) in Safari, tippe unten auf das <strong>Teilen-Symbol</strong> und wähle <strong>„Zum Home-Bildschirm“</strong>.</p>
+              </div>
+            </div>
+            <button id="pwaInstallBtn" class="btn btn-primary" style="display:none;" onclick="installPwaApp()">Jetzt als Handy-App installieren</button>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <h3>Downloads für Windows-PC &amp; Server</h3>
+            </div>
+            <p style="color:#4b5563;font-size:13.5px;margin-bottom:14px;">
+              Lade das Komplettpaket oder die eigenständige Windows-PC-App herunter. Die PC-App verbindet sich direkt mit deiner Live-Website (z. B. Railway oder deine GoDaddy-Domain) und druckt 80mm-Bons direkt auf dem Thermodrucker.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" onclick="downloadAdminZip('komplettpaket')" class="btn btn-primary">Komplettpaket herunterladen (.zip)</button>
+              <button type="button" onclick="downloadAdminZip('desktop-app')" class="btn">Nur PC-App herunterladen (.zip)</button>
+            </div>
+          </div>
+
+          <div class="card" id="electronConfigCard" style="display:none;">
+            <div class="card-header">
+              <h3>Desktop-App Server-Verbindung</h3>
+            </div>
+            <div style="display:flex;gap:10px;max-width:560px;flex-wrap:wrap;">
+              <input id="desktopServerUrlInput" style="flex:1;min-width:200px;padding:8px 11px;border:1px solid #d1d5db;border-radius:7px;" placeholder="https://deine-domain.de" />
+              <button class="btn btn-primary" onclick="saveDesktopServerUrl()">Verbinden</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEUERSTEIN INCOMING ORDER FRONT POPUP -->
+  <div class="incoming-overlay" id="incomingOrderOverlay">
+    <div class="incoming-modal">
+      <div class="incoming-header">
+        <div class="incoming-header-left">
+          <h2 id="incTitle">NEUE BESTELLUNG</h2>
+          <p id="incSub">Eingegangen gerade eben</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="incoming-queue-pill" id="incQueueBadge">1 offen</span>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.35);color:#fff;" onclick="snoozeIncomingPopup()">Später</button>
+        </div>
+      </div>
+
+      <div class="incoming-body">
+        <div>
+          <div class="incoming-section-title">Kunde &amp; Lieferung</div>
+          <div class="incoming-box" id="incCustomerBox"></div>
+
+          <div class="incoming-section-title">Bestellte Artikel</div>
+          <div class="incoming-box" id="incItemsBox"></div>
+        </div>
+
+        <div>
+          <div class="incoming-section-title">Zugesagte Zeit wählen (bis 90 Min.)</div>
+          <div class="time-picker-grid" id="incTimeGrid"></div>
+
+          <div class="time-stepper">
+            <button type="button" class="btn btn-sm" onclick="adjustIncomingMinutes(-5)">− 5 Min.</button>
+            <strong id="incMinutesDisplay" style="font-size:15px;">40 Minuten</strong>
+            <button type="button" class="btn btn-sm" onclick="adjustIncomingMinutes(5)">+ 5 Min.</button>
+          </div>
+
+          <div class="promised-preview">
+            <span id="incPromisedLabel">Zugesagte Lieferzeit</span>
+            <strong id="incPromisedClock">--:-- Uhr</strong>
+          </div>
+
+          <div id="incMapSection" style="margin-top:14px;">
+            <div class="incoming-section-title" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Navigation / Karte</span>
+              <a id="incGoogleMapsLink" href="#" target="_blank" style="color:#1d4ed8;text-transform:none;font-weight:500;">In Google Maps öffnen</a>
+            </div>
+            <iframe id="incMapFrame" class="incoming-map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <div class="incoming-footer">
+        <button class="btn btn-danger-outline" onclick="rejectIncomingOrder()">Ablehnen</button>
+        <div class="incoming-footer-right">
+          <button class="btn" onclick="acceptIncomingOrder(false)">Nur annehmen</button>
+          <button class="btn btn-green btn-lg" onclick="acceptIncomingOrder(true)">Annehmen &amp; Bon drucken</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 80mm RECEIPT PREVIEW MODAL -->
+  <div class="modal-backdrop" id="receiptPreviewBackdrop" onclick="closeBackdrop(event, 'receiptPreviewBackdrop')">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>Bon-Vorschau (80 mm)</h3>
+        <button class="modal-close" onclick="closeModal('receiptPreviewBackdrop')">×</button>
+      </div>
+      <div class="modal-body" style="background:#f3f4f6;padding:16px;" id="receiptPreviewBody"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('receiptPreviewBackdrop')">Schließen</button>
+        <button class="btn btn-primary" onclick="triggerReceiptPrint()">Jetzt drucken</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOOGLE MAPS NAVIGATION MODAL -->
+  <div class="modal-backdrop" id="mapPreviewBackdrop" onclick="closeBackdrop(event, 'mapPreviewBackdrop')">
+    <div class="modal" style="max-width:680px;">
+      <div class="modal-header">
+        <h3 id="mapModalTitle">Navigation</h3>
+        <button class="modal-close" onclick="closeModal('mapPreviewBackdrop')">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="mapModalAddress" style="font-size:13.5px;color:#374151;margin-bottom:10px;"></p>
+        <iframe id="mapModalFrame" style="width:100%;height:380px;border:1px solid #e5e7eb;border-radius:8px;" loading="lazy"></iframe>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('mapPreviewBackdrop')">Schließen</button>
+        <a id="mapModalRouteLink" href="#" target="_blank" class="btn btn-blue">Route in Google Maps starten</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLZ ZONE MODAL -->
+  <div class="modal-backdrop" id="zoneModalBackdrop" onclick="closeBackdrop(event, 'zoneModalBackdrop')">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="zoneModalTitle">PLZ-Zone</h3>
+        <button class="modal-close" onclick="closeModal('zoneModalBackdrop')">×</button>
+      </div>
+      <form class="modal-body" id="zoneForm" onsubmit="saveZone(event)">
+        <input type="hidden" id="zoneId" />
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label>PLZ (5-stellig) *</label>
+            <input id="zoneZip" required maxlength="5" placeholder="z. B. 28277" />
+          </div>
+          <div class="form-field">
+            <label>Ort *</label>
+            <input id="zoneCity" required placeholder="Bremen" />
+          </div>
+          <div class="form-field">
+            <label>Mindestbestellwert (€) *</label>
+            <input id="zoneMinOrder" type="number" step="0.50" required value="18.00" />
+          </div>
+          <div class="form-field">
+            <label>Lieferpauschale (€) *</label>
+            <input id="zoneFee" type="number" step="0.50" required value="1.00" />
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;">
+          <input type="checkbox" id="zoneActive" checked /> PLZ für Lieferung aktiv
+        </label>
+      </form>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('zoneModalBackdrop')">Abbrechen</button>
+        <button type="submit" form="zoneForm" class="btn btn-primary">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BULK STREETS MODAL -->
+  <div class="modal-backdrop" id="bulkStreetModalBackdrop" onclick="closeBackdrop(event, 'bulkStreetModalBackdrop')">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 id="bulkStreetTitle">Straßen einfügen</h3>
+        <button class="modal-close" onclick="closeModal('bulkStreetModalBackdrop')">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;color:#6b7280;margin-bottom:8px;">
+          Einen Straßennamen pro Zeile eingeben. Bereits vorhandene Straßen werden automatisch übersprungen.
+        </p>
+        <textarea id="bulkStreetsText" rows="10" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:7px;font-size:13px;" placeholder="Rosenblumweg&#10;Donnerstedter Weg&#10;Kattenturmer Heerstr."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('bulkStreetModalBackdrop')">Abbrechen</button>
+        <button class="btn btn-primary" onclick="saveBulkStreets()">Straßen hinzufügen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY MODAL -->
+  <div class="modal-backdrop" id="categoryModalBackdrop" onclick="closeBackdrop(event, 'categoryModalBackdrop')">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 id="catModalTitle">Kategorie</h3>
+        <button class="modal-close" onclick="closeModal('categoryModalBackdrop')">×</button>
+      </div>
+      <form class="modal-body" id="categoryForm" onsubmit="saveCategory(event)">
+        <input type="hidden" id="catId" />
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>Name *</label>
+          <input id="catName" required oninput="updateCategoryCheeseCrustVisibility()" />
+        </div>
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>Beschreibung</label>
+          <input id="catDesc" />
+        </div>
+        <div class="form-field" style="margin-bottom:10px;">
+          <label>Kategorie-Bannerbild (URL oder Upload)</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="catImageUrl" placeholder="/images/categories/cat-..." style="flex:1;" />
+            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
+              Hochladen
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadCategoryModalImage(event)" />
+            </label>
+          </div>
+        </div>
+        <section class="menu-options-card category-options-card">
+          <div class="menu-options-card-head"><strong>Standard-Zutaten &amp; Fragen für diese Kategorie</strong><span>Diese Auswahl gilt automatisch für alle Gerichte der Kategorie, solange ein Gericht keine eigenen Optionen bekommt.</span></div>
+          <div id="catOptionGroupsBox" class="menu-option-checklist">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#9a3412;">
+              <input type="checkbox" class="cat-opt-chk" value="bread_choice" />
+              Brot-Auswahl: Weizen oder Vollkorn (Pflicht)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" class="cat-opt-chk" value="pizza_extras" />
+              Pizza-Beläge &amp; Saucen
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" class="cat-opt-chk" value="dip_choice" />
+              Dip inklusive: eine Auswahl (Pflicht)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" class="cat-opt-chk" value="dressing_choice" />
+              Dressing inklusive: eine Auswahl (Pflicht)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" class="cat-opt-chk" value="dip_extra" />
+              Zusätzliche Dips gegen Aufpreis
+            </label>
+          </div>
+          <div class="menu-options-special-choice"><label><input type="checkbox" id="catCheeseCrustOption" /><span><strong>Käserand als eigenes Feld anbieten</strong><small>Separates Häkchen beim Bestellen; Preis wird nach Pizzagröße skaliert.</small></span></label></div>
+          <div class="ingredient-assignment-block"><strong>Einzelne Zutaten für diese Kategorie</strong><small>Alle Häkchen gelten zusätzlich zur Gruppen-Auswahl. Gerichte übernehmen diese Zutaten automatisch, bis sie eine eigene Liste bekommen.</small><div id="catIngredientAssignments" class="ingredient-assignment-list"></div></div>
+          <small>Nichts bei Gruppen angehakt = keine Extras oder Pflichtfragen (zum Beispiel Getränke).</small>
+        </section>
+        <div class="form-field">
+          <label>Reihenfolge</label>
+          <input id="catSortOrder" type="number" value="1" />
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('categoryModalBackdrop')">Abbrechen</button>
+        <button type="submit" form="categoryForm" class="btn btn-primary">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISH / MENU ITEM MODAL -->
+  <div class="modal-backdrop" id="itemModalBackdrop" onclick="closeBackdrop(event, 'itemModalBackdrop')">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h3 id="itemModalTitle">Gericht bearbeiten</h3>
+        <button class="modal-close" onclick="closeModal('itemModalBackdrop')">×</button>
+      </div>
+      <form class="modal-body" id="itemForm" onsubmit="saveItem(event)">
+        <input type="hidden" id="itemId" />
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label>Kategorie *</label>
+            <select id="itemCategory" required onchange="updateItemCheeseCrustVisibility()"></select>
+          </div>
+          <div class="form-field">
+            <label>Gerichtname *</label>
+            <input id="itemName" required />
+          </div>
+          <div class="form-field full-span">
+            <label>Beschreibung / Zutaten</label>
+            <textarea id="itemDesc" rows="2"></textarea>
+          </div>
+          <div class="form-field full-span">
+            <label>Hinweis (z. B. Allergene / Pfand)</label>
+            <input id="itemNote" />
+          </div>
+          <div class="form-field full-span">
+            <label>WinOrder Artikel-Nr. (optional – leer lassen, damit WinOrder exakt den Gerichtnamen übernimmt!)</label>
+            <input id="itemWinOrderNo" placeholder="Leer lassen (oder echte WinOrder-PLU-Nr., z. B. 102)" />
+          </div>
+          <div class="form-field full-span">
+            <label>Bild-URL oder Upload</label>
+            <div style="display:flex;gap:8px;">
+              <input id="itemImageUrl" style="flex:1;" placeholder="/uploads/..." />
+              <input type="file" id="itemImageFile" accept="image/*" style="display:none;" onchange="uploadItemImage()" />
+              <button type="button" class="btn btn-sm" onclick="document.getElementById('itemImageFile').click()">Bild hochladen</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:14px;margin:12px 0;flex-wrap:wrap;font-size:13px;">
+          <label><input type="checkbox" id="itemPopular" /> Beliebt</label>
+          <label><input type="checkbox" id="itemSpicy" /> Scharf</label>
+          <label><input type="checkbox" id="itemVegetarian" /> Vegetarisch</label>
+          <label><input type="checkbox" id="itemAvailable" checked /> Verfügbar</label>
+        </div>
+        <section class="menu-options-card item-options-card">
+          <div class="menu-options-card-head"><strong>Optionen für dieses Gericht</strong><span id="itemCustomOptHint">Standard: Zutaten &amp; Fragen der oben ausgewählten Kategorie übernehmen.</span></div>
+          <label class="item-options-override-toggle"><input type="checkbox" id="itemCustomOptToggle" onchange="toggleItemCustomOptionsBox()" /><span><strong>Eigene Auswahl für dieses Gericht</strong><small>Aktivieren, wenn dieses Gericht andere Optionen braucht. Die Kategorie-Auswahl wird dann ersetzt.</small></span></label>
+          <div id="itemCustomOptBox" class="menu-option-checklist" style="display:none;">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:600;color:#9a3412;">
+              <input type="checkbox" class="item-opt-chk" value="bread_choice" />
+              Brot-Auswahl: Weizen oder Vollkorn (Pflicht)
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" class="item-opt-chk" value="pizza_extras" />
+              Pizza-Beläge &amp; Saucen
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" class="item-opt-chk" value="dip_choice" />
+              Dip inklusive: eine Auswahl (Pflicht)
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" class="item-opt-chk" value="dressing_choice" />
+              Dressing inklusive: eine Auswahl (Pflicht)
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" class="item-opt-chk" value="dip_extra" />
+              Zusätzliche Dips gegen Aufpreis
+            </label>
+          <div class="menu-options-special-choice"><label><input type="checkbox" id="itemCheeseCrustOption" /><span><strong>Käserand als eigenes Feld anbieten</strong><small>Übernimmt standardmäßig die Kategorie-Einstellung; bei eigener Auswahl individuell steuerbar.</small></span></label></div>
+          <div class="ingredient-assignment-block"><strong>Einzelne Zutaten für dieses Gericht</strong><small>Diese Liste ersetzt bei aktivierten eigenen Optionen die Zutatenliste der Kategorie.</small><div id="itemIngredientAssignments" class="ingredient-assignment-list"></div></div>
+          </div>
+        </section>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">Größen &amp; Preise</strong>
+            <button type="button" class="btn btn-sm" onclick="addVariantRow()">+ Variante</button>
+          </div>
+          <div id="variantsEditor" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('itemModalBackdrop')">Abbrechen</button>
+        <button type="submit" form="itemForm" class="btn btn-primary">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXTRAS MANAGER MODAL -->
+  <div class="modal-backdrop" id="extrasModalBackdrop" onclick="closeBackdrop(event, 'extrasModalBackdrop')">
+    <div class="modal extras-manager-modal">
+      <div class="modal-header">
+        <h3>Zutaten, Saucen, Brot-Auswahl &amp; Dips verwalten</h3>
+        <button class="modal-close" onclick="closeModal('extrasModalBackdrop')">×</button>
+      </div>
+      <div class="modal-body extras-manager-body">
+        <div class="extras-manager-intro"><span class="extras-manager-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 16h10l2-8H5l2 8Z"/><path d="M9 8c0-2 1-3 3-3s3 1 3 3M9 12h.01M12 12h.01M15 12h.01"/></svg></span><div><strong>Einfach in drei Schritten</strong><p>1. Hier Zutaten und Auswahlgruppen anlegen oder Preise ändern. 2. In der Kategorie Gruppen und einzelne Zutaten auswählen. 3. Gerichte übernehmen diese Liste; mit „Eigene Optionen“ kannst du bei einem Gericht gezielt davon abweichen.</p></div></div>
+        <div class="extras-cheese-shortcut"><div><strong>Käserand-Preis direkt ändern</strong><span>Käserand bleibt separat von den Belägen und wird größenabhängig berechnet.</span></div><button type="button" onclick="focusCheeseCrustPrice()">Käserand öffnen</button></div>
+        <section class="extras-create-panel">
+          <div class="extras-create-heading"><span>NEUE OPTION</span><strong>Zutat oder Auswahl hinzufügen</strong></div>
+          <div class="extras-create-grid">
+            <label>Gruppe<select id="newExtraGroup" onchange="toggleNewExtraPriceFields()"><option value="pizza_extras">Pizza · Beläge &amp; Saucen</option><option value="bread_choice">Brot-Auswahl (Pflicht)</option><option value="dip_choice">Dip inklusive (Pflicht)</option><option value="dip_extra">Extra Dip (optional)</option><option value="dressing_choice">Dressing (Pflicht)</option></select></label>
+            <label>Name<input id="newExtraName" placeholder="z. B. Rucola oder BBQ-Sauce" /></label>
+            <label id="newExtraModeWrap">Preismodell<select id="newExtraPriceMode" onchange="toggleNewExtraPriceFields()"><option value="sizes" selected>Pizza-Größenpreise</option><option value="standard">Standardpreis</option></select></label>
+            <label class="extras-create-price" id="newExtraStandardWrap"><span id="newExtraStandardLabel">Standardpreis / andere Gerichte (€)</span><input id="newExtraPrice" type="number" min="0" step="0.10" value="1.50" title="Für enthaltene Pflichtauswahlen 0,00 € eingeben" /></label>
+            <div class="extras-size-price-fields" id="newExtraSizePriceFields">
+              <label>26 cm (€)<input id="newExtraPrice26" type="number" min="0" step="0.10" placeholder="Standard" /></label>
+              <label>32 cm (€)<input id="newExtraPrice32" type="number" min="0" step="0.10" placeholder="Standard" /></label>
+              <label>40 cm (€)<input id="newExtraPrice40" type="number" min="0" step="0.10" placeholder="Standard" /></label>
+            </div>
+            <button type="button" class="btn btn-primary extras-create-submit" onclick="addNewExtra()">+ Hinzufügen</button>
+          </div>
+          <p class="extras-create-hint">Bei Pizza-Zutaten zwischen Standardpreis und Pizza-Größenpreisen wählen. Größenfelder leer lassen, um den Standardpreis zu verwenden; bei anderen Gerichten gilt immer der Standardpreis.</p>
+        </section>
+        <div class="extras-manager-toolbar">
+          <label class="extras-manager-search">Suchen<input id="extrasManagerSearch" type="search" placeholder="Zutat, Sauce oder Auswahl suchen…" oninput="renderExtrasManager()" /></label>
+          <label class="extras-manager-filter">Gruppe<select id="extrasManagerFilter" onchange="renderExtrasManager()"><option value="all">Alle Gruppen</option><option value="pizza_extras">Pizza · Beläge &amp; Saucen</option><option value="bread_choice">Brot-Auswahl</option><option value="dip_choice">Dip inklusive</option><option value="dip_extra">Extra Dip</option><option value="dressing_choice">Dressing</option></select></label>
+        </div>
+        <div id="extrasManagerList" class="extras-manager-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER BLOCK / DELETE MODAL -->
+  <div class="modal-backdrop" id="customerActionModalBackdrop" onclick="closeBackdrop(event, 'customerActionModalBackdrop')">
+    <div class="modal" style="max-width:480px;border-radius:20px;overflow:hidden;">
+      <div class="modal-header">
+        <h3 id="custActionModalTitle">Kunde verwalten</h3>
+        <button class="modal-close" onclick="closeModal('customerActionModalBackdrop')" aria-label="Schließen">×</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div id="custActionTargetSummary" class="cust-action-target-box"></div>
+        <div id="custActionReasonBlock">
+          <label style="display:block;font-size:12.5px;font-weight:700;color:#111318;margin-bottom:6px;">Grund für die Sperre</label>
+          <div class="cust-reason-chips">
+            <button type="button" class="cust-reason-chip" onclick="setCustActionReason('Spaßbestellung / Fake-Bestellung')">Spaßbestellung</button>
+            <button type="button" class="cust-reason-chip" onclick="setCustActionReason('Bestellung nicht abgeholt / Annahme verweigert')">Nicht abgeholt</button>
+            <button type="button" class="cust-reason-chip" onclick="setCustActionReason('Unfreundliches Verhalten')">Unfreundlich</button>
+          </div>
+          <input id="custActionReasonInput" type="text" placeholder="Grund eingeben (z. B. Spaßbestellung)..." style="width:100%;margin-top:8px;padding:9px 11px;border:1px solid #d1d5db;border-radius:10px;font-size:13.5px;" />
+        </div>
+        <div id="custActionDeleteWarn" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:11px 13px;font-size:12.5px;color:#991b1b;">
+          Das Kundenkonto, alle aktiven Sitzungen und das Stempelguthaben werden unwiderruflich gelöscht. Bisherige Rechnungen bleiben für die Buchhaltung erhalten.
+        </div>
+      </div>
+      <div class="modal-footer" id="custActionModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- HIDDEN 80mm PRINT AREA -->
+  <div id="receiptPrintArea"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/admin.js?v=20261126extra-size-prices90"></script>
+</body>
+</html>

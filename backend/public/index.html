@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ea580c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Feuerstein" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/images/feuerstein-logo.png" />
+  <title>Pizzeria Feuerstein in Bremen – Online bestellen</title>
+  <link rel="stylesheet" href="/styles.css?v=20261127logo-fall-faster199" />
+</head>
+<body>
+  <!-- CLEAN TOPBAR (Large Logo Left + Optional Admin Notice + Haus/Herz/Telefon + Mini Admin Login Logo) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="#info" class="topbar-logo-link" title="Feuerstein-Badge – Animation starten" aria-label="Feuerstein-Badge – Animation starten" onclick="fallTopLogo(event); return false;">
+          <img id="topLogoImg" src="/images/feuerstein-logo.png" alt="Pizzeria Feuerstein Logo" />
+        </a>
+        <div class="topbar-notice" id="topNoticeBar" style="display: none;"></div>
+      </div>
+      <nav class="topbar-nav" aria-label="Schnellnavigation">
+        <a id="topPhoneLink" href="tel:042182878735" class="topbar-action topbar-phone-icon" title="Anrufen" aria-label="Pizzeria Feuerstein anrufen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span class="sr-only">0421-82878735</span>
+        </a>
+        <button type="button" class="topbar-action topbar-delivery-icon" onclick="openTrackOrderModal()" title="Lieferstatus" aria-label="Lieferstatus verfolgen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11.1v5.4h3l3.2 3v2.9H18a2.1 2.1 0 0 1-4.2 0H9.1a2.1 2.1 0 0 1-4.2 0H3z"/><path d="M14.1 11.4h2.7l2.4 2.7h-5.1zM14.1 6v10.9M6.2 8.3h5.7"/><circle cx="7" cy="17.1" r="1.5"/><circle cx="15.9" cy="17.1" r="1.5"/></svg>
+        </button>
+        <div class="topbar-menu-wrap">
+          <button type="button" class="topbar-action topbar-menu-toggle" id="topMenuToggle" aria-expanded="false" aria-controls="topbarMenu" aria-label="Menü öffnen" title="Menü" onclick="toggleHeaderMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="topbar-menu" id="topbarMenu" aria-label="Menü">
+            <button type="button" class="topbar-menu-item topbar-menu-account" id="customerAuthBtn" onclick="closeHeaderMenu(); openCustomerModal();" title="Kundenkonto &amp; Anmelden">
+              <span class="topbar-menu-account-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span id="customerAuthBtnLabel">Anmelden</span>
+            </button>
+            <a class="topbar-menu-item" href="/admin" aria-label="Admin öffnen">
+              <span class="topbar-menu-admin-icon"><img id="menuAdminLogoImg" src="/images/feuerstein-logo.png" alt="" /></span><span>Admin</span>
+            </a>
+            <a class="topbar-menu-item" href="#info" onclick="openCustomerAppPage('info'); closeHeaderMenu(); return false;">
+              <span class="topbar-menu-info-icon">i</span><span>Info</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN 2-COLUMN WORKSPACE (FEUERSTEIN LAYOUT) -->
+  <main class="page-layout">
+    <div>
+      <!-- RESTAURANT BANNER & INFO CARD -->
+      <section class="restaurant-header">
+        <div class="hero-banner" id="heroBanner">
+          <!-- DYNAMIC HERO IMAGE / OPTIONAL SLIDER -->
+          <div class="hero-slides" id="heroSlidesContainer">
+            <img class="hero-slide-img active" src="/images/hero-banner-bright.jpg" alt="Pizzeria Feuerstein" />
+          </div>
+          <button type="button" class="hero-slider-arrow prev" id="heroPrevBtn" style="display: none;" onclick="stepHeroSlide(-1)" aria-label="Vorheriges Bild">‹</button>
+          <button type="button" class="hero-slider-arrow next" id="heroNextBtn" style="display: none;" onclick="stepHeroSlide(1)" aria-label="Nächstes Bild">›</button>
+          <div class="hero-slider-dots" id="heroSliderDots" style="display: none;"></div>
+          <div class="hero-floating-pills">
+            <button type="button" class="topbar-schedule-pill open" id="topbarSchedulePill" onclick="openCustomerAppPage('info')" title="Öffnungszeiten &amp; Live-Zeitschaltuhr">
+              <span class="tb-sched-dot open" id="topbarScheduleDot"></span>
+              <span class="tb-sched-text" id="topbarScheduleText">Offen</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="restaurant-info">
+          <div class="info-top-row">
+            <div>
+              <div class="rest-title-line">
+                <h1 id="heroTitle"><span class="title-word-main">Pizzeria</span> <span class="title-word-fire">Feuerstein<sup class="registered-mark" aria-label="eingetragene Marke">®</sup></span></h1>
+              </div>
+              <!-- CUSTOMER REVIEWS DIRECTLY UNDER THE NAME PIZZERIA FEUERSTEIN + LIVE ZEITSCHALTUHR GANZ RECHTS -->
+              <div class="logo-reviews-bar" id="logoReviewsBar">
+                <button type="button" class="reviews-summary-btn" onclick="openReviewsModal(false)" title="Bewertungen ansehen">
+                  <span class="reviews-stars" id="headerRatingStars" aria-hidden="true"></span>
+                  <span class="reviews-score" id="headerRatingScore">Bewertungen</span>
+                  <span class="reviews-count" id="headerRatingCount">(Noch keine)</span>
+                </button>
+                <button type="button" class="reviews-write-btn" onclick="openReviewsModal(true)">
+                  Bewerten
+                </button>
+                <button type="button" class="floating-preorder-pill" id="heroPreorderPill" style="display: none;" onclick="onHeroPreorderPillClick()">
+                  <span class="preorder-pill-dot" aria-hidden="true"></span>
+                  <span class="preorder-pill-brand-badge" id="heroPreorderBrandBadge" aria-hidden="true" onpointerdown="beginHeroBadgeDrag(event)" onpointermove="moveHeroBadgeDrag(event)" onpointerup="endHeroBadgeDrag(event)" onpointercancel="cancelHeroBadgeDrag(event)" onclick="onHeroBadgeClick(event)"><img src="/images/feuerstein-logo.png" alt="" draggable="false" /></span>
+                  <span id="heroPreorderPillText">Vorbestellen</span>
+                </button>
+              </div>
+            </div>
+
+
+          </div>
+
+          <!-- One compact selection card: mode, matching time, minimum-order/discount info -->
+          <div class="mode-switch-row">
+            <div class="mode-selection-card" id="modeSelectionCard">
+              <div class="mode-switch-left">
+                <div class="split-mode-bar" role="group" aria-label="Lieferung oder Abholung">
+                  <button type="button" class="split-mode-btn active" id="modeDeliveryBtn" onclick="setOrderMode('delivery')">Lieferung</button>
+                  <button type="button" class="split-mode-btn" id="modePickupBtn" onclick="setOrderMode('pickup')">Abholung</button>
+                </div>
+                <div class="mode-info-columns">
+                  <div class="mode-info-column" id="deliveryModeInfo">
+                    <div class="time-card" id="deliveryTimeCard">
+                      <span class="live-dot closed mode-time-dot" id="deliveryLiveDot" aria-hidden="true"></span>
+                      <span class="time-col-val" id="heroDeliveryInfo">ca. 35 Min.</span>
+                    </div>
+                    <div class="mode-minimum-order" id="modeMinimumOrder" aria-live="polite"></div>
+                  </div>
+                  <div class="mode-info-column" id="pickupModeInfo">
+                    <div class="time-card" id="pickupTimeCard">
+                      <span class="live-dot closed mode-time-dot" id="pickupLiveDot" aria-hidden="true"></span>
+                      <span class="time-col-val" id="heroPickupInfo">ca. 20 Min.</span>
+                    </div>
+                    <span class="mode-switch-hint" id="modeSwitchHint">Bei Abholung 10 % Rabatt</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mode-opposite-note" id="modeOppositeNote" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- ADDRESS + SEARCH + MENÜ BAR -->
+          <div class="tools-bar">
+            <div class="tools-bar-group">
+              <button type="button" class="address-trigger" onclick="openAddressModal()">
+                <svg class="ico ico-sm" style="color: #ea580c;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="selectedAddressLabel">Deine Adresse</span>
+                <svg class="ico ico-sm" style="color: #8a909b;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="search-wrap">
+                <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input
+                  type="search"
+                  id="searchInput"
+                  placeholder="Gerichte suchen"
+                  oninput="renderMenu()"
+                />
+              </div>
+            </div>
+            <button type="button" class="menu-btn-clean" onclick="openMenuJumpModal()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+              <span>Menü</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- NATIVES BUTTERWEICHES STICKY-SENTINEL + KATEGORIE-LEISTE (0 VIBRIEREN) -->
+      <div id="catBarSentinel" class="cat-bar-sentinel" aria-hidden="true"></div>
+      <nav class="cat-tabs-bar" id="catTabsBar" aria-label="Kategorien">
+        <button type="button" class="cat-home-icon" id="catHomeBadge" title="Nach oben" aria-label="Nach oben" onclick="flipCategoryHome()">
+          <span class="cat-home-inner">
+            <span class="cat-home-face cat-home-front"><img id="catHomeLogoImg" src="/images/feuerstein-logo.png" alt="" /></span>
+            <span class="cat-home-face cat-home-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 8.5V21h13V8.5M9.5 21v-6h5v6"/></svg></span>
+          </span>
+        </button>
+        <div class="cat-pills" id="categoryPills"></div>
+      </nav>
+
+      <!-- MENU SECTIONS -->
+      <div id="menuContainer">
+        <div style="padding: 40px; text-align: center; color: #8a909b;">Speisekarte wird geladen...</div>
+      </div>
+    </div>
+
+    <!-- MOBILE CART BACKDROP -->
+    <div class="mobile-cart-backdrop" id="mobileCartBackdrop" onclick="toggleMobileCart(false)"></div>
+
+    <!-- CLEAN WHITE STICKY WARENKORB SIDEBAR -->
+    <aside class="cart-sidebar" id="cartSidebar" aria-label="Warenkorb">
+      <div class="sheet-drag-handle" id="cartDragHandle" aria-hidden="true"><span></span></div>
+      <div class="cart-header">
+        <div class="cart-head-brand">
+          <img class="cart-head-logo" src="/images/feuerstein-logo.png" alt="Pizzeria Feuerstein" />
+          <h3>Warenkorb <span class="cart-badge-count" id="cartCountBadge">0</span></h3>
+        </div>
+        <button type="button" class="modal-close circle-close-btn" id="closeMobileCartBtn" onclick="toggleMobileCart(false)" aria-label="Warenkorb schließen">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="cart-body" id="cartItemsList"></div>
+
+      <div class="cart-footer">
+        <div id="cartStampRewardBanner" class="cart-stamp-banner" style="display: none;"></div>
+        <div class="cart-sum-row">
+          <span>Zwischensumme</span>
+          <span id="cartSubtotal" style="color: #22252a; font-weight: 500;">0,00 €</span>
+        </div>
+        <div class="cart-sum-row cart-discount-row" id="cartDiscountRow" style="display: none;">
+          <span id="cartDiscountLabel">Abholrabatt (10 %)</span>
+          <span id="cartDiscountAmount">-0,00 €</span>
+        </div>
+        <div class="cart-sum-row cart-discount-row" id="cartStampRewardRow" style="display: none;">
+          <span id="cartStampRewardLabel">Stempel-Prämie</span>
+          <span id="cartStampRewardAmount">-0,00 €</span>
+        </div>
+        <div class="cart-sum-row" id="cartDeliveryRow">
+          <span>Lieferkosten</span>
+          <span id="cartDeliveryFee">2,00 €</span>
+        </div>
+        <div class="cart-sum-row total">
+          <span>Gesamt</span>
+          <span id="cartTotal">0,00 €</span>
+        </div>
+        <button class="btn-primary" id="checkoutBtn" disabled onclick="openCheckoutModal()">
+          Zur Kasse
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MOBILE FLOATING CART BAR -->
+  <button class="mobile-cart-bar" id="mobileCartBar" onclick="toggleMobileCart(true)">
+    <span>Warenkorb (<span id="mobileCartCount">0</span>)</span>
+    <span id="mobileCartTotal">0,00 € →</span>
+  </button>
+
+  <!-- MOBILE APP BOTTOM NAVIGATION BAR (Eigenständiges Pizzeria-Feuerstein-Design: Startseite · Geschenkkorb · GROSSER Warenkorb mittig · Bestellung · Mann/Konto — Feuerstein Premium Full-Orange Active Fill!) -->
+  <nav class="mobile-app-tabbar" id="customerMobileNav" aria-label="Mobile Navigation">
+    <!-- 1. Links: Startseite (Abgerundetes Haus — aktiv/gedrückt VOLL-ORANGE mit weißer Bogen-Tür!) -->
+    <button type="button" class="m-tab active" data-app-tab="home" onclick="openCustomerAppPage('home')" aria-label="Startseite">
+      <span class="m-tab-icon-wrap">
+        <svg class="ico ico-premium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path class="ico-fill-body" d="M4.6 10.6L11.1 4.4a1.3 1.3 0 0 1 1.8 0l6.5 6.2v7.9a2.1 2.1 0 0 1-2.1 2.1H6.7a2.1 2.1 0 0 1-2.1-2.1v-7.9z"/>
+          <path d="M2.6 11.1L11.1 3.6a1.35 1.35 0 0 1 1.8 0l8.5 7.5"/>
+          <path class="ico-cutout-door" d="M9.7 20.6v-5a2.3 2.3 0 0 1 4.6 0v5"/>
+        </svg>
+      </span>
+      <span>Startseite</span>
+    </button>
+
+    <!-- 2. Geschenke (Eigenständiges Luxus-Geschenkpaket mit Designer-Schleife & Glitzer-Stern — aktiv/gedrückt VOLL-ORANGE!) -->
+    <button type="button" class="m-tab" data-app-tab="gifts" onclick="openCustomerAppPage('gifts')" aria-label="Geschenke &amp; Prämien">
+      <span class="m-tab-icon-wrap">
+        <svg class="ico ico-premium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect class="ico-fill-body" x="3.8" y="10.8" width="15.2" height="10" rx="2.4"/>
+          <rect class="ico-fill-body" x="2.6" y="7.2" width="17.6" height="4.1" rx="1.6"/>
+          <line class="ico-cutout" x1="11.4" y1="7.2" x2="11.4" y2="20.8" stroke-width="2"/>
+          <line class="ico-cutout" x1="3.8" y1="11.2" x2="19" y2="11.2" stroke-width="1.4"/>
+          <path d="M11.4 7.2C10.9 4.5 9.1 3.1 7.5 3.6c-1.4.4-1.6 2.2-.2 3 1.1.6 2.6.6 4.1.6z" stroke-width="1.75"/>
+          <path d="M11.4 7.2c.5-2.7 2.3-4.1 3.9-3.6 1.4.4 1.6 2.2.2 3-1.1.6-2.6.6-4.1.6z" stroke-width="1.75"/>
+          <path class="ico-fill-body" d="M20.3 2.5l.65 1.65 1.65.65-1.65.65-.65 1.65-.65-1.65-1.65-.65 1.65-.65.65-1.65z" stroke-width="1.1"/>
+        </svg>
+        <span class="m-tab-badge m-tab-badge-green" id="mobTabGiftsBadge" style="display:none;">!</span>
+
+      </span>
+      <span>Geschenke</span>
+    </button>
+
+    <!-- 3. MITTE GROSS: Prominenter runder Feuerstein-Warenkorb -->
+    <button type="button" class="m-tab m-tab-cart-center" id="mobTabCartBtn" onclick="openMobileCartFromNav()" aria-label="Warenkorb öffnen">
+      <span class="m-tab-cart-orb" id="mobTabCartOrb">
+        <svg class="ico-cart-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.8 4.2h2.5l2.2 10.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.95-1.55L20.8 8H6.1"/>
+          <path d="M8 11.2h11.3M8.8 14.5h9.6" opacity=".62"/>
+          <circle cx="9.7" cy="19.2" r="1.15" fill="currentColor" stroke="none"/>
+          <circle cx="17.3" cy="19.2" r="1.15" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="m-tab-cart-count" id="mobTabCartBadge" style="display:none;">0</span>
+      </span>
+      <span class="m-tab-cart-label" id="mobTabCartLabel">Warenkorb</span>
+    </button>
+
+    <!-- 4. Bestellung (Notizzettel mit GROSSEM Premium-Kugelschreiber — eigenständig & aktiv VOLL-ORANGE!) -->
+    <button type="button" class="m-tab" data-app-tab="orders" onclick="openCustomerAppPage('orders')" aria-label="Meine Bestellungen">
+      <span class="m-tab-icon-wrap">
+        <svg class="ico ico-premium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path class="ico-fill-body" d="M15.4 9.2V5.2a2.2 2.2 0 0 0-2.2-2.2H5.6a2.2 2.2 0 0 0-2.2 2.2v13.6A2.2 2.2 0 0 0 5.6 21h7.6a2.2 2.2 0 0 0 2.2-2.2v-2.2"/>
+          <line class="ico-cutout" x1="6.4" y1="7.8" x2="11.6" y2="7.8"/>
+          <line class="ico-cutout" x1="6.4" y1="11.6" x2="10.4" y2="11.6"/>
+          <line class="ico-cutout" x1="6.4" y1="15.4" x2="9.2" y2="15.4"/>
+          <path class="ico-pen-halo" d="M18.6 5.4a2.35 2.35 0 0 1 3.32 3.32l-8.1 8.1-4.15 1.05 1.05-4.15 7.88-8.32z" stroke="#ffffff" stroke-width="3.6" fill="none"/>
+          <path class="ico-fill-body" d="M18.6 5.4a2.35 2.35 0 0 1 3.32 3.32l-8.1 8.1-4.15 1.05 1.05-4.15 7.88-8.32z"/>
+          <path class="ico-cutout" d="M16.5 7.5l3.3 3.3" stroke-width="1.6"/>
+        </svg>
+        <span class="m-tab-badge" id="mobTabOrderBadge" style="display:none;">0</span>
+      </span>
+      <span>Bestellung</span>
+    </button>
+
+    <!-- 5. Rechts: Mann / Konto (Aktiv & beim Drücken KOMPLETT VOLL-ORANGE ausgefüllt – Feuerstein Premium!) -->
+    <button type="button" class="m-tab" id="mobTabAccountBtn" data-app-tab="account" onclick="openCustomerAppPage('account')" aria-label="Kundenkonto – Anmelden oder Registrieren">
+      <span class="m-tab-icon-wrap">
+        <svg class="ico ico-premium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <circle class="ico-fill-body" cx="12" cy="7.9" r="4"/>
+          <path class="ico-fill-body" d="M4.4 20.4c.5-3.9 3.4-6.1 7.6-6.1s7.1 2.2 7.6 6.1a.9.9 0 0 1-.9 1H5.3a.9.9 0 0 1-.9-1z"/>
+          <path class="ico-cutout" d="M9.8 14.7L12 17.2l2.2-2.5" stroke-width="1.55"/>
+        </svg>
+        <span class="m-tab-dot" id="mobTabAccountDot" style="display:none;"></span>
+      </span>
+      <span id="mobTabAccountLabel">Konto</span>
+    </button>
+  </nav>
+
+  <!-- CLEAN WHITE FOOTER -->
+  <footer class="contact-section" id="kontakt">
+    <div class="contact-grid">
+      <div>
+        <h3>Kontakt</h3>
+        <p><strong id="footerName" style="font-weight: 600; color: #22252a;">Pizzeria Feuerstein – Bremen</strong></p>
+        <p id="footerOwner">Inh. Junaid Muhammad</p>
+        <p id="footerStreet">Donnerstedter Weg 2a</p>
+        <p id="footerZipCity">28277 Bremen</p>
+        <p style="margin-top: 8px;">
+          Tel.: <a id="footerPhone" href="tel:042182878735" style="color: #ea580c; font-weight: 500;">0421-82878735</a><br />
+          E-Mail: <a id="footerEmail" href="mailto:pizzeria.feuerstein@web.de" style="color: #ea580c;">pizzeria.feuerstein@web.de</a>
+        </p>
+      </div>
+
+      <div>
+        <h3>Öffnungszeiten</h3>
+        <ul class="hours-list" id="footerHours"></ul>
+      </div>
+
+      <div>
+        <h3>Liefergebiet &amp; Hinweise</h3>
+        <p>Liefergebiet PLZ: <span id="footerZips">28277, 28279, 28201, 28203, 28205, 28207, 28199, 28844</span></p>
+        <p style="margin-top: 8px; font-size: 12px;">
+          Alle Preise in Euro inkl. gesetzl. MwSt. Abbildungen können ggf. abweichen.
+          Informationen zu Inhalts- und Zusatzstoffen auf Anfrage.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Pizzeria Feuerstein Bremen</span>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <button class="footer-link" onclick="openLegalModal('impressum')">Impressum</button>
+        <button class="footer-link" onclick="openLegalModal('datenschutz')">Datenschutz</button>
+        <a href="/admin" class="footer-link">PC-App / Admin-Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LOCATION ASK-FIRST MODAL (Live GPS or Manual Address for Delivery) -->
+  <div class="modal-backdrop" id="locationAskModalBackdrop" onclick="closeModalOnBackdrop(event, 'locationAskModalBackdrop')">
+    <div class="modal location-ask-modal" style="max-width: 440px;">
+      <div class="modal-header">
+        <div>
+          <h3>Lieferadresse wählen</h3>
+          <p>Aktuellen Standort übernehmen oder Adresse eingeben</p>
+        </div>
+        <button class="modal-close" onclick="dismissLocationAskModal()">×</button>
+      </div>
+      <div class="modal-body" style="text-align: center; padding-top: 18px;">
+        <div class="location-ask-icon">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <h4 class="location-ask-title">Aktuellen Standort für die Lieferung verwenden?</h4>
+        <p class="location-ask-sub">
+          Wir erkennen automatisch deine PLZ, Straße &amp; Hausnummer im Bremer Liefergebiet – erst nach deiner Zustimmung.
+        </p>
+        <div id="askGeoStatus" class="geo-status-box" style="display: none;"></div>
+        <div class="location-ask-actions">
+          <button type="button" class="btn-primary location-pill-btn" id="askUseGeoBtn" onclick="detectLiveLocation('ask')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            <span>Aktuellen Standort annehmen</span>
+          </button>
+          <button type="button" class="btn-secondary location-pill-btn" onclick="openManualAddressFromAsk()">
+            Adresse manuell eingeben
+          </button>
+          <button type="button" class="location-pickup-link" onclick="switchToPickupFromAsk()">
+            Lieber selbst abholen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADDRESS QUICK MODAL (Strict PLZ + Straße Selection + Live GPS) -->
+  <div class="modal-backdrop" id="addressModalBackdrop" onclick="closeModalOnBackdrop(event, 'addressModalBackdrop')">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header">
+        <div>
+          <h3>Deine Lieferadresse</h3>
+          <p>Aktueller Standort oder PLZ &amp; Straße wählen</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('addressModalBackdrop')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="geo-detect-row">
+          <button type="button" class="geo-detect-btn" id="quickUseGeoBtn" onclick="detectLiveLocation('quick')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            <span>Aktuellen Standort live übernehmen</span>
+          </button>
+          <div id="quickGeoStatus" class="geo-status-box" style="display: none;"></div>
+        </div>
+        <div class="form-field" style="margin-bottom: 12px;">
+          <label for="quickZip">Postleitzahl (Liefergebiet) *</label>
+          <select id="quickZip" onchange="onQuickZipChange()"></select>
+        </div>
+        <div class="form-field street-picker-field" style="margin-bottom: 12px;">
+          <label for="quickStreetInput">Straße auswählen *</label>
+          <div class="street-combobox">
+            <input id="quickStreetInput" autocomplete="off" placeholder="Straße suchen &amp; aus Liste wählen..." oninput="filterStreetDropdown('quick')" onfocus="openStreetDropdown('quick')" />
+            <div class="street-dropdown" id="quickStreetDropdown"></div>
+          </div>
+          <div class="street-status-hint" id="quickStreetStatus"></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="quickHouseNo">Hausnummer *</label>
+            <input id="quickHouseNo" placeholder="z. B. 88" />
+          </div>
+          <div class="form-field">
+            <label for="quickFloor">Etage (optional)</label>
+            <input id="quickFloor" placeholder="z. B. 1" />
+          </div>
+        </div>
+        <div id="quickZipHint" style="margin-top: 10px; font-size: 12px; color: #5c6370;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('addressModalBackdrop')">Abbrechen</button>
+        <button class="btn-primary" onclick="saveQuickAddress()">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK CATEGORY JUMP MODAL -->
+  <div class="modal-backdrop" id="menuJumpBackdrop" onclick="closeModalOnBackdrop(event, 'menuJumpBackdrop')">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3>Kategorien</h3>
+        <button class="modal-close" onclick="closeModal('menuJumpBackdrop')">×</button>
+      </div>
+      <div class="modal-body" id="menuJumpList" style="display: flex; flex-direction: column; gap: 6px;"></div>
+    </div>
+  </div>
+
+  <!-- ITEM CONFIGURATOR MODAL -->
+  <div class="modal-backdrop" id="itemModalBackdrop" onclick="closeModalOnBackdrop(event, 'itemModalBackdrop')">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-item-head-wrap">
+          <div class="modal-thumb-ring" id="modalThumbRing" style="display: none;" onclick="openModalThumbZoom()" title="Bild vergrößern">
+            <img id="modalItemThumb" class="modal-item-thumb" src="" alt="" />
+          </div>
+          <div>
+            <h3 id="modalItemName">Gericht</h3>
+            <p id="modalItemDesc"></p>
+          </div>
+        </div>
+        <button class="modal-close" onclick="closeModal('itemModalBackdrop')">×</button>
+      </div>
+      <div class="modal-body" id="modalItemBody"></div>
+      <div class="modal-footer">
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeModalQty(-1)">−</button>
+          <span class="qty-num" id="modalQty">1</span>
+          <button class="qty-btn" onclick="changeModalQty(1)">+</button>
+        </div>
+        <button class="btn-primary" id="modalAddBtn" onclick="handleItemModalPrimaryAction()">
+          In den Warenkorb
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXTRA-PREMIUM CHECKOUT MODAL (ULTRA-CLEAN LIEFER-APP DESIGN) -->
+  <div class="modal-backdrop" id="checkoutModalBackdrop" onclick="closeModalOnBackdrop(event, 'checkoutModalBackdrop')">
+    <div class="modal modal-lg co-modal-premium" id="checkoutSheetCard">
+      <div class="sheet-drag-handle" id="checkoutDragHandle" aria-hidden="true"><span></span></div>
+      <div class="modal-header co-modal-head">
+        <div class="co-head-left">
+          <img class="co-head-logo" src="/images/feuerstein-logo.png" alt="Pizzeria Feuerstein" />
+          <div class="co-head-title-wrap">
+            <h3>Bestellung abschließen</h3>
+            <p id="checkoutModeLabel">Lieferung</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close circle-close-btn" onclick="closeModal('checkoutModalBackdrop')" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form class="modal-body co-modal-body" id="checkoutForm" novalidate onsubmit="submitOrder(event)">
+        <div id="checkoutAccountBanner" class="checkout-account-banner"></div>
+        <div id="checkoutStampRewardNotice" class="cart-stamp-banner" style="display: none; margin-bottom: 10px;"></div>
+
+        <!-- BOUTIQUE KISTE 1: LIEFERUNG & ZEIT (komplett zusammen in 1 edlen Boutique-Karte) -->
+        <section class="co-card co-bt-card">
+          <div class="co-bt-kicker">
+            <span>Lieferung &amp; Zeit</span>
+            <button type="button" class="co-bt-edit-link" id="coEditDetailsBtn" onclick="toggleCheckoutDetailsEditor()">Ändern</button>
+          </div>
+
+          <!-- Kompakte Liefer-/Kontakt-Zeile -->
+          <div class="co-compact-row" id="coContactSummaryRow" onclick="toggleCheckoutDetailsEditor()">
+            <div class="co-compact-left">
+              <span class="co-row-ico" id="coContactSummaryIcon" style="display:none;" aria-hidden="true"></span>
+              <div class="co-compact-text">
+                <strong id="coContactSummaryTitle">Kontakt &amp; Lieferdetails</strong>
+                <span id="coContactSummarySub">Wird geladen...</span>
+              </div>
+            </div>
+            <span class="co-time-live-tag" id="coTimeLiveTag">ca. 35 Min.</span>
+          </div>
+
+          <!-- Aufklappbarer Bereich (nur sichtbar wenn Nutzer auf "Ändern" tippt ODER Pflichtdaten fehlen) -->
+          <div id="coDetailsEditorWrap" class="co-editor-drawer" style="display: none;">
+            <div class="co-editor-section-title">Kontaktdaten</div>
+            <div class="form-grid co-clean-form-grid">
+              <div class="form-field full">
+                <label for="custName">Vor- &amp; Nachname *</label>
+                <input id="custName" required placeholder="Vor- und Nachname" oninput="updateCheckoutContactSummary()" />
+              </div>
+              <div class="form-field full">
+                <label for="custPhone">Telefonnummer *</label>
+                <input id="custPhone" required type="tel" placeholder="Telefonnummer" oninput="onCheckoutPhoneEdited(); updateCheckoutContactSummary();" />
+              </div>
+              <div class="form-field full">
+                <label for="custEmail">E-Mail (optional)</label>
+                <input id="custEmail" type="email" placeholder="E-Mail-Adresse" />
+              </div>
+
+              <div class="form-field full delivery-only co-editor-section-title" style="margin-top: 4px;">Lieferadresse</div>
+              <div class="form-field full delivery-only" style="margin-bottom: 2px;">
+                <button type="button" class="geo-detect-btn" id="checkoutUseGeoBtn" onclick="detectLiveLocation('checkout')">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                  <span>Aktuellen Standort live übernehmen</span>
+                </button>
+                <div id="checkoutGeoStatus" class="geo-status-box" style="display: none;"></div>
+              </div>
+              <div class="form-field delivery-only">
+                <label for="custZip">Postleitzahl *</label>
+                <select id="custZip" onchange="onCheckoutZipChange(); updateCheckoutContactSummary();"></select>
+              </div>
+              <div class="form-field delivery-only">
+                <label for="custCity">Ort</label>
+                <input id="custCity" value="Bremen" readonly style="background: #f5f6f8; color: #111318;" />
+              </div>
+              <div class="form-field full delivery-only street-picker-field">
+                <label for="custStreetInput">Straße *</label>
+                <div class="street-combobox">
+                  <input id="custStreetInput" autocomplete="off" placeholder="Straße suchen..." oninput="filterStreetDropdown('checkout'); updateCheckoutContactSummary();" onfocus="openStreetDropdown('checkout')" />
+                  <div class="street-dropdown" id="custStreetDropdown"></div>
+                </div>
+                <div class="street-status-hint" id="custStreetStatus"></div>
+              </div>
+              <div class="form-field delivery-only">
+                <label for="custHouseNo">Hausnummer *</label>
+                <input id="custHouseNo" placeholder="Nr." oninput="updateCheckoutContactSummary()" />
+              </div>
+              <div class="form-field delivery-only">
+                <label for="custFloor">Etage / Klingel</label>
+                <input id="custFloor" placeholder="Optional" oninput="updateCheckoutContactSummary()" />
+              </div>
+              <div class="form-field full" id="checkoutSaveProfileWrap" style="display: none;">
+                <label class="checkout-save-check">
+                  <input type="checkbox" id="checkoutSaveProfileCheck" checked />
+                  <span>Daten &amp; Adresse im Kundenkonto speichern</span>
+                </label>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+              <button type="button" class="co-done-btn" onclick="toggleCheckoutDetailsEditor(false)">Fertig</button>
+            </div>
+          </div>
+
+          <!-- SMS-OTP (nur sichtbar wenn im Admin aktiviert) -->
+          <div class="form-field full" id="checkoutOtpBox" style="display: none; background: #fff7ed; border: 1px solid #fdba74; border-radius: 12px; padding: 11px 13px; margin-top: 10px;">
+            <label for="custOtpCode" style="color: #9a3412; font-weight: 700;">Handynummer per SMS-Code (OTP) bestätigen *</label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px;">
+              <button type="button" class="btn-secondary" id="sendOtpBtn" onclick="requestCheckoutOtp()" style="white-space: nowrap; padding: 8px 13px; font-size: 13px;">
+                Code per SMS senden
+              </button>
+              <input id="custOtpCode" inputmode="numeric" maxlength="6" placeholder="6-stelliger Code" style="width: 150px; letter-spacing: 2px; font-weight: 600; text-align: center;" />
+              <button type="button" class="btn-primary" id="verifyOtpBtn" onclick="verifyCheckoutOtp()" style="width: auto; padding: 8px 14px; font-size: 13px;">
+                Code prüfen
+              </button>
+            </div>
+            <div id="checkoutOtpStatus" style="font-size: 12.5px; margin-top: 6px; color: #5c6370;"></div>
+          </div>
+
+          <!-- Liefer- / Vorbestellzeit direkt integriert in Boutique-Kiste 1 -->
+          <div class="co-subblock" style="margin-top: 12px;">
+            <div class="co-time-segment co-bt-pills" id="coTimeModePills" role="tablist">
+              <button type="button" class="co-seg-btn active" id="coTimeAsapBtn" onclick="setCheckoutTimeMode('asap')">
+                Schnellstmöglich
+              </button>
+              <button type="button" class="co-seg-btn" id="coTimePreorderBtn" onclick="setCheckoutTimeMode('preorder')">
+                Vorbestellen
+              </button>
+            </div>
+            <div id="coPreorderPickerWrap" class="co-preorder-picker" style="display: none;">
+              <div class="co-preorder-grid">
+                <div class="form-field">
+                  <label for="coPreorderSlotSelect">Uhrzeit wählen</label>
+                  <select id="coPreorderSlotSelect" onchange="onCheckoutPreorderSlotChange()"></select>
+                </div>
+                <div class="form-field">
+                  <label for="coCustomTimeInput">Eigene Wunschzeit</label>
+                  <input id="coCustomTimeInput" type="time" onchange="onCheckoutCustomTimeChange()" />
+                </div>
+              </div>
+            </div>
+            <input type="hidden" id="custTime" value="Schnellstmöglich" />
+          </div>
+        </section>
+
+        <!-- BOUTIQUE KISTE 2: ANMERKUNG -->
+        <section class="co-card co-bt-card">
+          <div class="co-bt-kicker">
+            <span>Anmerkung für Küche &amp; Fahrer</span>
+          </div>
+          <textarea id="custNotes" class="co-notes-input co-bt-line-input" rows="2" placeholder="Anmerkung"></textarea>
+        </section>
+
+        <!-- BOUTIQUE KISTE 3: BEZAHLMETHODE -->
+        <section class="co-card co-bt-card">
+          <div class="co-bt-kicker">
+            <span>Bezahlmethode</span>
+          </div>
+
+          <div class="co-pay-select-wrap" id="coPaySelectWrap">
+            <button type="button" class="co-pay-trigger co-bt-trigger" id="coPayTriggerBtn" onclick="togglePaymentDropdown()" aria-expanded="false">
+              <div class="co-pay-trigger-left" id="coPayTriggerContent"></div>
+              <span class="co-pay-chevron" id="coPayChevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="co-pay-dropdown" id="paymentMethodsGrid" style="display: none;"></div>
+          </div>
+
+          <label class="co-save-pay-row" id="coSavePayRow">
+            <input type="checkbox" id="coSavePaymentCheck" checked onchange="onToggleSavePaymentPref()" />
+            <span>Für zukünftige Bestellungen speichern</span>
+          </label>
+
+          <div id="onlinePayNotice"></div>
+        </section>
+
+        <!-- BOUTIQUE KISTE 4: BESTELLÜBERSICHT (zugeklappt als 1 Feld, öffnet NUR beim Klicken!) -->
+        <section class="co-card co-bt-card">
+          <div class="co-bt-kicker">
+            <span>Bestellübersicht</span>
+          </div>
+          <div class="co-pay-select-wrap">
+            <button type="button" class="co-pay-trigger co-bt-trigger" id="coSummaryTriggerBtn" onclick="toggleCheckoutSummaryDrawer()" aria-expanded="false">
+              <div class="co-pay-trigger-left">
+                <div class="co-pay-trigger-text">
+                  <strong id="coSummaryItemCount">0 Artikel · Details anzeigen</strong>
+                  <small>Tippen zum Aufklappen</small>
+                </div>
+              </div>
+              <div class="co-summary-trigger-right">
+                <strong class="co-summary-trigger-total" id="coSummaryTriggerTotal">0,00 €</strong>
+                <span class="co-pay-chevron" id="coSummaryChevron" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </div>
+            </button>
+            <div id="coSummaryDrawerBody" class="co-summary-dropdown" style="display: none;">
+              <div id="coSummaryItemsList" class="co-summary-items"></div>
+              <div id="coSummaryTotals" class="co-summary-totals"></div>
+            </div>
+          </div>
+        </section>
+
+        <div id="checkoutError" style="color: #b91c1c; font-size: 13px; font-weight: 600; margin-top: 4px;"></div>
+      </form>
+      <div class="modal-footer co-modal-footer">
+        <div class="co-footer-total">
+          <span>Gesamtbetrag inkl. MwSt.</span>
+          <strong id="checkoutTotalDisplay">0,00 €</strong>
+        </div>
+        <button type="submit" form="checkoutForm" class="btn-primary co-submit-btn" id="placeOrderBtn">
+          Zahlungspflichtig bestellen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE ORDER TRACKING MODAL -->
+  <div class="modal-backdrop" id="trackModalBackdrop" onclick="closeModalOnBackdrop(event, 'trackModalBackdrop')">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Bestellstatus</h3>
+          <p>Aktueller Status Ihrer Bestellung</p>
+        </div>
+        <button type="button" class="modal-close circle-close-btn" onclick="closeTrackModal()" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="trackModalBody"></div>
+    </div>
+  </div>
+
+  <!-- VERIFIED CUSTOMER REVIEWS MODAL (ORDER NUMBER REQUIRED) -->
+  <div class="modal-backdrop" id="reviewsModalBackdrop" onclick="closeModalOnBackdrop(event, 'reviewsModalBackdrop')">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Kundenbewertungen</h3>
+          <p>Verifizierte Bewertungen mit Bestellnummer</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('reviewsModalBackdrop')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="reviews-modal-summary">
+          <div class="reviews-modal-score-box">
+            <div class="reviews-big-num" id="modalRatingAvg">–</div>
+            <div>
+              <div class="reviews-stars" id="modalRatingStars"></div>
+              <div class="reviews-meta" id="modalRatingCount">Noch keine Bewertungen</div>
+            </div>
+          </div>
+          <button type="button" class="btn-primary reviews-toggle-form-btn" id="toggleReviewFormBtn" onclick="toggleReviewForm()">
+            Bewertung abgeben
+          </button>
+        </div>
+
+        <form class="review-form-box" id="reviewForm" style="display: none;" onsubmit="submitReview(event)">
+          <div class="review-form-title">Ihre Bestellung bewerten</div>
+          <p class="review-form-hint">Bitte geben Sie die Bestellnummer aus Ihrer Bestellbestätigung ein (z. B. FS-1001). Pro Bestellung ist eine Bewertung möglich.</p>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="revOrderNumber">Bestellnummer *</label>
+              <input id="revOrderNumber" required placeholder="z. B. FS-1001" autocomplete="off" />
+            </div>
+            <div class="form-field">
+              <label for="revCustomerName">Ihr Name (optional)</label>
+              <input id="revCustomerName" placeholder="z. B. Max M." maxlength="60" />
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-top: 12px;">
+            <label>Sterne-Bewertung *</label>
+            <div class="star-picker-row">
+              <div class="star-picker" id="revStarPicker" role="radiogroup" aria-label="Sterne auswählen"></div>
+              <span class="star-picker-label" id="revStarLabel">5 Sterne – Ausgezeichnet</span>
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-top: 12px;">
+            <label for="revComment">Kommentar (optional)</label>
+            <textarea id="revComment" rows="3" maxlength="600" placeholder="Wie hat es geschmeckt? Wie war die Lieferung?"></textarea>
+          </div>
+
+          <div id="revFormError" class="review-msg error"></div>
+          <div id="revFormSuccess" class="review-msg success"></div>
+
+          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px;">
+            <button type="button" class="btn-secondary" onclick="toggleReviewForm(false)">Abbrechen</button>
+            <button type="submit" class="btn-primary" id="revSubmitBtn" style="width: auto; min-width: 170px;">Bewertung absenden</button>
+          </div>
+        </form>
+
+        <div class="reviews-list" id="reviewsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGAL MODAL -->
+  <div class="modal-backdrop" id="legalModalBackdrop" onclick="closeModalOnBackdrop(event, 'legalModalBackdrop')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="legalModalTitle">Impressum</h3>
+        <button class="modal-close" onclick="closeModal('legalModalBackdrop')">×</button>
+      </div>
+      <div class="modal-body" id="legalModalBody" style="font-size: 13.5px; line-height: 1.65;"></div>
+    </div>
+  </div>
+
+  <!-- COOKIE BANNER -->
+  <div class="cookie-banner" id="cookieBanner" style="display: none;">
+    <h4>Cookies &amp; Datenschutz</h4>
+    <p>Wir verwenden technisch notwendige Cookies für Ihren Warenkorb und Bestellstatus.</p>
+    <div class="cookie-actions">
+      <button class="btn-secondary" style="flex: 1;" onclick="dismissCookies('essential')">Nur Notwendige</button>
+      <button class="btn-primary" style="flex: 1; padding: 8px 14px;" onclick="dismissCookies('all')">Akzeptieren</button>
+    </div>
+  </div>
+
+  <!-- PIZZERIA FEUERSTEIN PREMIUM KUNDEN-APP (Konto, Bestellungen, Geschenkkorb & Info) -->
+  <div class="modal-backdrop cust-app-backdrop" id="customerModalBackdrop" onclick="closeCustomerAppOnBackdrop(event)">
+    <div class="modal modal-lg cust-app-portal" id="custPortalSheet" onclick="event.stopPropagation()">
+      <div class="sheet-drag-handle" id="custPortalDragHandle" aria-hidden="true"><span></span></div>
+      <!-- EDLER FEUERSTEIN BOUTIQUE HEADER -->
+      <div class="cust-portal-hero">
+        <div class="cust-portal-hero-left">
+          <div class="cust-portal-avatar cust-portal-logo-badge" id="custPortalAvatar">
+            <img src="/images/feuerstein-logo.png" alt="Pizzeria Feuerstein" />
+          </div>
+          <div class="cust-portal-hero-text">
+            <span class="cust-portal-brand-chip" id="custPortalBadge">Pizzeria Feuerstein</span>
+            <h3 id="custModalTitle">Willkommen bei Feuerstein</h3>
+            <p id="custModalSubtitle">Anmelden oder registrieren – Adressen speichern &amp; Vorteile genießen</p>
+          </div>
+        </div>
+        <button type="button" class="cust-portal-close circle-close-btn" onclick="closeCustomerAppPage()" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- 4-TAB PREMIUM PORTAL NAVIGATION (Desktop & Handy) -->
+      <div class="cust-portal-nav" role="tablist">
+        <button type="button" class="cp-nav-btn active" data-portal-page="account" onclick="switchCustomerPortalPage('account')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Konto</span>
+        </button>
+        <button type="button" class="cp-nav-btn" data-portal-page="orders" onclick="switchCustomerPortalPage('orders')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2h12a1 1 0 0 1 1 1v19l-3-2-2 2-2-2-2 2-2-2-3 2V3a1 1 0 0 1 1-1z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+          <span>Bestellungen</span>
+        </button>
+        <button type="button" class="cp-nav-btn" data-portal-page="gifts" onclick="switchCustomerPortalPage('gifts')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><rect x="2" y="7" width="20" height="5" rx="1"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          <span>Geschenkkorb</span>
+        </button>
+        <button type="button" class="cp-nav-btn" data-portal-page="info" onclick="switchCustomerPortalPage('info')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Info</span>
+        </button>
+      </div>
+
+      <div class="modal-body cust-portal-body" id="custModalBody">
+        <!-- ===================== PAGE 1: KONTO ===================== -->
+        <div class="cp-page active" id="cpPageAccount">
+          <!-- GUEST VIEW: PREMIUM WELCOME + LOGIN / REGISTER -->
+          <div id="custGuestView">
+            <div class="cp-perks-accordion" id="cpPerksAccordion">
+              <button type="button" class="cp-perks-toggle" id="cpPerksToggleBtn" aria-expanded="false" onclick="toggleGuestPerksAccordion()">
+                <span class="cp-perks-toggle-left">
+                  <span class="cp-perks-mini-ico">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                  </span>
+                  <span class="cp-perks-toggle-title">Deine Vorteile</span>
+                  <span class="cp-perks-toggle-tags">Adresse · 1-Klick · Prämien</span>
+                </span>
+                <span class="cp-perks-chev" id="cpPerksChev" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="cp-welcome-perks cp-perks-drawer" id="cpPerksDrawer" style="display: none;">
+                <div class="cp-perk">
+                  <span class="cp-perk-ico">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </span>
+                  <div>
+                    <strong>Adresse gespeichert</strong>
+                    <span>Nie wieder tippen beim Bestellen</span>
+                  </div>
+                </div>
+                <div class="cp-perk">
+                  <span class="cp-perk-ico">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                  </span>
+                  <div>
+                    <strong>1-Klick Nachbestellen</strong>
+                    <span>Deine Lieblingsgerichte sofort im Korb</span>
+                  </div>
+                </div>
+                <div class="cp-perk">
+                  <span class="cp-perk-ico">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                  </span>
+                  <div>
+                    <strong>Stempel &amp; Gratis-Prämien</strong>
+                    <span>Treue sammeln &amp; im Geschenkkorb einlösen</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cp-card cp-auth-card">
+              <div class="cust-auth-tabs" role="tablist">
+                <button type="button" class="cust-auth-tab active" id="tabBtnLogin" role="tab" aria-selected="true" onclick="switchCustomerAuthTab('login')">Anmelden</button>
+                <button type="button" class="cust-auth-tab" id="tabBtnRegister" role="tab" aria-selected="false" onclick="switchCustomerAuthTab('register')">Registrieren</button>
+              </div>
+
+              <form id="custLoginForm" novalidate onsubmit="handleCustomerLogin(event)">
+                <div class="form-grid cp-auth-grid">
+                  <div class="form-field full">
+                    <label for="loginEmail">E-Mail-Adresse *</label>
+                    <input id="loginEmail" type="email" required placeholder="name@beispiel.de" autocomplete="email" inputmode="email" />
+                  </div>
+                  <div class="form-field full">
+                    <label for="loginPassword">Passwort *</label>
+                    <div class="cp-pw-wrap">
+                      <input id="loginPassword" type="password" required placeholder="Dein Passwort" autocomplete="current-password" />
+                      <button type="button" class="cp-pw-toggle" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Passwort anzeigen">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div id="custAuthError" class="cust-error-msg" role="alert"></div>
+                <button type="submit" class="btn-primary cp-auth-submit" id="custLoginSubmitBtn">Anmelden</button>
+              </form>
+
+              <form id="custRegisterForm" novalidate style="display: none;" onsubmit="handleCustomerRegister(event)">
+                <div class="form-grid cp-auth-grid">
+                  <div class="form-field">
+                    <label for="regFirstName">Vorname *</label>
+                    <input id="regFirstName" required placeholder="Vorname" autocomplete="given-name" />
+                  </div>
+                  <div class="form-field">
+                    <label for="regLastName">Nachname</label>
+                    <input id="regLastName" placeholder="Nachname" autocomplete="family-name" />
+                  </div>
+                  <div class="form-field full">
+                    <label for="regEmail">E-Mail-Adresse *</label>
+                    <input id="regEmail" type="email" required placeholder="name@beispiel.de" autocomplete="email" inputmode="email" />
+                  </div>
+                  <div class="form-field full">
+                    <label for="regPassword">Passwort (min. 6 Zeichen) *</label>
+                    <div class="cp-pw-wrap">
+                      <input id="regPassword" type="password" required minlength="6" placeholder="Mindestens 6 Zeichen" autocomplete="new-password" />
+                      <button type="button" class="cp-pw-toggle" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Passwort anzeigen">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="form-field full">
+                    <label for="regPhone">Telefonnummer (optional)</label>
+                    <input id="regPhone" type="tel" placeholder="Telefonnummer" autocomplete="tel" inputmode="tel" />
+                  </div>
+                </div>
+                <div id="custRegError" class="cust-error-msg" role="alert"></div>
+                <button type="submit" class="btn-primary cp-auth-submit" id="custRegSubmitBtn">Kostenlos registrieren</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- LOGGED-IN VIEW: PREMIUM DASHBOARD + QUICK LINKS + SAVED PROFILE -->
+          <div id="custLoggedView" style="display: none;">
+            <div class="cust-stats-row cust-stats-3">
+              <div class="cust-stat-card highlight">
+                <div class="cust-stat-val" id="custStatOrders">0</div>
+                <div class="cust-stat-label">Bestellungen</div>
+              </div>
+              <div class="cust-stat-card">
+                <div class="cust-stat-val" id="custStatSpent">0,00 €</div>
+                <div class="cust-stat-label">Gesamtsumme</div>
+              </div>
+              <div class="cust-stat-card green-accent" onclick="switchCustomerPortalPage('gifts')" style="cursor:pointer;">
+                <div class="cust-stat-val" id="custStatVouchers">0×</div>
+                <div class="cust-stat-label">Gratis-Prämien</div>
+              </div>
+            </div>
+
+            <!-- PREMIUM SCHNELLZUGRIFF-KACHELN -->
+            <!-- GESPEICHERTE DATEN & LIEFERADRESSE (keine doppelten Bestellungen/Geschenke-Menüpunkte!) -->
+            <div class="cp-card">
+              <div class="cp-card-head">
+                <h4>Meine Daten &amp; Lieferadresse</h4>
+                <span>Automatisch beim Bestellen vorausgefüllt</span>
+              </div>
+              <form id="custProfileForm" onsubmit="saveCustomerProfile(event)">
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="profFirstName">Vorname *</label>
+                    <input id="profFirstName" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="profLastName">Nachname</label>
+                    <input id="profLastName" />
+                  </div>
+                  <div class="form-field">
+                    <label for="profPhone">Telefonnummer</label>
+                    <input id="profPhone" type="tel" placeholder="z. B. 0176 12345678" />
+                  </div>
+                  <div class="form-field">
+                    <label for="profEmail">E-Mail</label>
+                    <input id="profEmail" readonly style="background: #f5f6f8; color: #64748b;" />
+                  </div>
+                  <div class="form-field">
+                    <label for="profZip">Postleitzahl (Liefergebiet)</label>
+                    <select id="profZip" onchange="onProfileZipChange()"></select>
+                  </div>
+                  <div class="form-field">
+                    <label for="profHouseNo">Hausnummer</label>
+                    <input id="profHouseNo" placeholder="z. B. 88" />
+                  </div>
+                  <div class="form-field full street-picker-field">
+                    <label for="profStreetInput">Straße</label>
+                    <div class="street-combobox">
+                      <input id="profStreetInput" autocomplete="off" placeholder="Straße suchen &amp; wählen..." oninput="filterStreetDropdown('profile')" onfocus="openStreetDropdown('profile')" />
+                      <div class="street-dropdown" id="profStreetDropdown"></div>
+                    </div>
+                    <div class="street-status-hint" id="profStreetStatus"></div>
+                  </div>
+                  <div class="form-field">
+                    <label for="profFloor">Etage / Klingel (optional)</label>
+                    <input id="profFloor" placeholder="z. B. 2. OG" />
+                  </div>
+                  <div class="form-field">
+                    <label for="profCompany">Firma (optional)</label>
+                    <input id="profCompany" placeholder="z. B. Muster GmbH" />
+                  </div>
+                  <div class="form-field full">
+                    <label for="profNotes">Standard-Lieferhinweis (optional)</label>
+                    <input id="profNotes" placeholder="z. B. Bitte klingeln, Pizza schneiden..." />
+                  </div>
+                </div>
+                <div id="custProfileMsg" style="font-size: 13px; margin-top: 10px;"></div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+                  <button type="submit" class="btn-primary" id="saveProfileBtn" style="flex: 1; min-width: 180px;">Daten speichern</button>
+                  <button type="button" class="btn-secondary" onclick="applySavedProfileAddress()">Adresse jetzt nutzen</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="cp-logout-wrap" id="custModalFooter">
+              <button type="button" class="cp-logout-btn" onclick="handleCustomerLogout()">Vom Konto abmelden</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== PAGE 2: BESTELLUNGEN ===================== -->
+        <div class="cp-page" id="cpPageOrders">
+          <div class="cp-card" id="cpQuickTrackCard" style="margin-bottom: 14px; display: none;">
+            <div class="cp-card-head">
+              <h4>Live-Bestellstatus prüfen</h4>
+              <span>Nur die Bestellnummer hinter FS- eingeben</span>
+            </div>
+            <div class="fs-order-search-row">
+              <div class="fs-order-input-group">
+                <span class="fs-order-prefix" aria-hidden="true">FS-</span>
+                <input id="cpQuickTrackInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="1001" oninput="sanitizeOrderNoInput(this)" />
+              </div>
+              <button type="button" class="btn-primary fs-order-go-btn" onclick="quickTrackFromPortal()">Prüfen</button>
+            </div>
+            <div id="cpLastOrderQuickBtnWrap" style="margin-top:8px;display:none;"></div>
+          </div>
+
+          <div id="cpOrdersGuestHint" class="cp-card cp-empty-card" style="display:none;">
+            <div class="cp-empty-ico">🧾</div>
+            <strong>Alle Bestellungen auf einen Blick</strong>
+            <p>Melde dich an oder erstelle kostenlos ein Konto, um deine Bestellhistorie zu sehen und mit 1 Klick nachzubestellen.</p>
+            <button type="button" class="btn-primary" style="width:auto;padding:10px 22px;" onclick="switchCustomerPortalPage('account')">Zum Konto / Anmelden</button>
+          </div>
+
+          <div id="custOrdersListWrap">
+            <div id="custOrdersList"></div>
+          </div>
+        </div>
+
+        <!-- ===================== PAGE 3: GESCHENKKORB & PRÄMIEN ===================== -->
+        <div class="cp-page" id="cpPageGifts">
+          <div id="custStampCardWrap" style="display: none; margin-bottom: 14px;"></div>
+          <div id="cpGiftsContent"></div>
+        </div>
+
+        <!-- ===================== PAGE 4: INFO & KONTAKT ===================== -->
+        <div class="cp-page" id="cpPageInfo">
+          <div id="cpInfoContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-FOCUS IMAGE ZOOM LIGHTBOX -->
+  <div class="modal-backdrop img-lightbox-backdrop" id="imgLightboxBackdrop" onclick="closeImageZoom()">
+    <div class="img-lightbox-card" onclick="event.stopPropagation()">
+      <button type="button" class="img-lightbox-close" onclick="closeImageZoom()" aria-label="Schließen">×</button>
+      <div class="img-lightbox-circle">
+        <img id="imgLightboxImg" src="" alt="" />
+      </div>
+      <div class="img-lightbox-title" id="imgLightboxTitle"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/app.js?v=20261127logo-fall-faster199"></script>
+</body>
+</html>
+

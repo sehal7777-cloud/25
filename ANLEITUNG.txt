@@ -1,0 +1,59 @@
+================================================================
+  PIZZERIA FEUERSTEIN BREMEN – INSTALLATION & STARTANLEITUNG
+================================================================
+
+Enthalten in diesem Paket:
+  1. backend/       -> Kunden-Bestellwebsite + API + SQLite-Datenbank
+  2. desktop-app/   -> PC-Bestellterminal (Electron App fuer Windows/Mac/Linux)
+  3. 1-Server-Starten.bat    -> Startet Website & Backend (Port 3000)
+  4. 2-PC-App-Starten.bat    -> Startet die PC-Bestell-App
+  5. 3-Windows-EXE-Bauen.bat -> Erstellt eine echte Setup.exe fuer Windows
+  6. START-ALLES.bat         -> Startet Server + PC-App mit einem Klick
+
+----------------------------------------------------------------
+VORAUSSETZUNG (einmalig auf dem PC installieren):
+----------------------------------------------------------------
+  - Node.js (Version 18 oder neuer): https://nodejs.org/
+    Einfach die "LTS"-Version herunterladen und installieren.
+
+----------------------------------------------------------------
+SCHNELLSTART AUF WINDOWS:
+----------------------------------------------------------------
+  1. ZIP-Datei komplett entpacken (z. B. nach C:\Pizzeria-Feuerstein\).
+  2. Doppelklick auf "START-ALLES.bat"
+     (oder zuerst "1-Server-Starten.bat", danach "2-PC-App-Starten.bat").
+  3. Beim allerersten Start werden automatisch alle Pakete geladen
+     (dauert ca. 30-60 Sekunden, danach startet alles sofort).
+
+----------------------------------------------------------------
+ZUGANGSDATEN & ADRESSEN:
+----------------------------------------------------------------
+  - Kunden-Bestellwebsite:  http://localhost:3000/
+  - Admin / PC-App im Web:  http://localhost:3000/admin
+  - Standard-Passwort:      feuerstein2026
+    (jederzeit in der PC-App unter "Einstellungen" aenderbar!)
+
+----------------------------------------------------------------
+EIGENE WINDOWS .EXE ERSTELLEN:
+----------------------------------------------------------------
+  - Doppelklick auf "3-Windows-EXE-Bauen.bat".
+  - Danach findest du im Ordner "desktop-app\dist\" die fertige
+    Installationsdatei (Setup.exe) sowie eine portable .exe!
+
+----------------------------------------------------------------
+SPAETER ONLINE VERBINDEN (EIGENE DOMAIN):
+----------------------------------------------------------------
+  - Wenn der Ordner "backend/" spaeter auf einem Webserver / VPS
+    (z. B. https://bestellen.pizzeriafeuerstein.de) laeuft:
+  - In der PC-App oben im Menue auf "Pizzeria Feuerstein" ->
+    "Server-Adresse aendern..." klicken und deine Domain eintragen.
+  - Ab sofort kommen alle Online-Bestellungen direkt mit Klingelton
+    und Bon-Druck auf deinem Theken-PC an!
+
+----------------------------------------------------------------
+80MM THERMOBONDRUCKER:
+----------------------------------------------------------------
+  - Drucker in Windows als Standarddrucker einrichten.
+  - In der PC-App oben im Menue "Direkter Bon-Druck (ohne Dialog)"
+    aktivieren -> jeder Klick auf "Bon drucken" druckt sofort.
+================================================================
