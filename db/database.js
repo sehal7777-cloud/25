@@ -311,32 +311,6 @@ function createSchema() {
   ensureColumn('orders', 'stamp_reward_label', "TEXT DEFAULT ''");
   ensureColumn('order_items', 'tax_rate', 'INTEGER DEFAULT 7');
   ensureColumn('order_items', 'item_code', "TEXT DEFAULT ''");
-
-  db.run(`
-    CREATE TABLE IF NOT EXISTS marketing_drafts (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      subject TEXT NOT NULL,
-      headline TEXT DEFAULT '',
-      body TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'draft',
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS marketing_subscribers (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      email TEXT NOT NULL UNIQUE,
-      status TEXT NOT NULL DEFAULT 'pending',
-      consent_source TEXT DEFAULT 'website',
-      consent_at TEXT DEFAULT '',
-      confirmed_at TEXT DEFAULT '',
-      confirm_token_hash TEXT DEFAULT '',
-      unsubscribe_token_hash TEXT DEFAULT '',
-      unsubscribed_at TEXT DEFAULT '',
-      created_at TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS idx_marketing_subscribers_status ON marketing_subscribers(status);
-  `);
 }
 
 function seedDeliveryZonesIfEmpty() {

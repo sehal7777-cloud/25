@@ -721,9 +721,6 @@
             <button type="button" class="pro-subnav-tab" data-menu-sub="offers" onclick="switchMenuSubTab('offers')">
               <span aria-hidden="true">🎁</span><span>Angebote erstellen</span>
             </button>
-            <button type="button" class="pro-subnav-tab" data-menu-sub="newsletter" onclick="switchMenuSubTab('newsletter')">
-              <span aria-hidden="true">✉️</span><span>Newsletter & Marketing</span>
-            </button>
           </div>
 
           <!-- SUB-PANEL 1: GERICHTE & KATEGORIEN -->
@@ -904,42 +901,6 @@
               <h3>Gespeicherte Angebote</h3>
               <div id="adminOffersList">Angebote werden geladen …</div>
             </div>
-          </div>
-
-          <div id="menuSubPanelNewsletter" style="display:none;">
-            <div class="menu-pro-topbar" style="margin-top:16px;">
-              <div class="menu-pro-title-block"><div class="menu-pro-title-row"><h2 class="menu-pro-heading">Newsletter &amp; Marketing Studio</h2></div>
-              <p class="menu-pro-sub">Dein Marketing an einem Ort – direkt im Feuerstein-Cockpit.</p></div>
-            </div>
-            <div class="pro-subnav-bar" style="margin:14px 0;flex-wrap:wrap;">
-              <button class="pro-subnav-tab active" data-mkt-view="campaign" onclick="switchMarketingView('campaign')">✉ Kampagnen</button>
-              <button class="pro-subnav-tab" data-mkt-view="contacts" onclick="switchMarketingView('contacts')">♙ Empfänger</button>
-              <button class="pro-subnav-tab" data-mkt-view="automation" onclick="switchMarketingView('automation')">⚡ Automationen</button>
-              <button class="pro-subnav-tab" data-mkt-view="forms" onclick="switchMarketingView('forms')">▣ Anmeldeformulare</button>
-              <button class="pro-subnav-tab" data-mkt-view="templates" onclick="switchMarketingView('templates')">▤ Vorlagen</button>
-              <button class="pro-subnav-tab" data-mkt-view="analytics" onclick="switchMarketingView('analytics')">▥ Statistiken</button>
-              <button class="pro-subnav-tab" data-mkt-view="settings" onclick="switchMarketingView('settings')">⚙ Einstellungen</button>
-            </div>
-            <div id="mktCampaignView" class="mkt-view">
-              <div class="menu-pro-layout" style="grid-template-columns:minmax(0,1.3fr) minmax(280px,.8fr);">
-                <div class="card" style="padding:20px;">
-                  <h3>Neue Kampagne erstellen</h3>
-                  <label>Kampagnenname<input id="mktName" class="form-control" maxlength="120" placeholder="Wochenangebot KW 48"></label>
-                  <label>Betreff<input id="mktSubject" class="form-control" maxlength="180" placeholder="Diese Woche wird's feurig!"></label>
-                  <label>Überschrift<input id="mktHeadline" class="form-control" maxlength="180" placeholder="Unser Angebot der Woche"></label>
-                  <label>Nachricht<textarea id="mktBody" class="form-control" rows="8" maxlength="12000" placeholder="Schreibe dein Angebot ..."></textarea></label>
-                  <div class="menu-pro-actions"><button class="btn btn-sm" onclick="previewMarketingDraft()">Vorschau</button><button class="btn btn-primary btn-sm" onclick="saveMarketingDraft()">Entwurf speichern</button></div>
-                  <p id="mktMessage" role="status"></p>
-                </div>
-                <div class="card" style="padding:20px;"><h3>Live-Vorschau</h3><div style="border-radius:14px;overflow:hidden;border:1px solid #f4c7a6;background:#fff"><div style="padding:22px;background:linear-gradient(120deg,#f97316,#c83218);color:white;font-weight:900">🔥 PIZZERIA FEUERSTEIN</div><div style="padding:22px"><h3 id="mktPreviewHeadline">Dein Angebot kommt hier hin</h3><p id="mktPreviewBody">Deine Nachricht erscheint hier.</p><b>JETZT ENTDECKEN</b></div></div></div>
-              </div><div class="card" style="padding:20px;margin-top:16px"><h3>Gespeicherte Entwürfe</h3><div id="mktDraftList">Wird geladen …</div></div>
-            </div>
-            <div id="mktContactsView" class="mkt-view" style="display:none"><div class="card" style="padding:20px"><h3>Empfänger &amp; Einwilligungen</h3><div id="mktSubscriberCount">Bestätigte Newsletter-Abonnenten werden hier angezeigt.</div><p>Nur ausdrücklich bestätigte Newsletter-Anmeldungen dürfen Marketing erhalten. Bestandskunden werden nicht automatisch übernommen.</p></div></div>
-            <div id="mktAutomationView" class="mkt-view" style="display:none"><div class="card" style="padding:20px"><h3>Automationen</h3><p>Geplant: Double-Opt-in, Willkommensserie, Geburtstagsgruß und Reaktivierung. Jede Marketing-Automation benötigt eine passende Rechtsgrundlage und Abmeldemöglichkeit.</p><span class="badge">Noch nicht aktiviert</span></div></div>
-            <div id="mktFormsView" class="mkt-view" style="display:none"><div class="card" style="padding:20px"><h3>Anmeldeformulare</h3><p>Geplant: Newsletter-Checkbox bei Registrierung und ein separates Anmeldeformular mit Double-Opt-in.</p><span class="badge">Einbindung folgt nach Consent-Flow</span></div></div>
-            <div id="mktTemplatesView" class="mkt-view" style="display:none"><div class="card" style="padding:20px"><h3>Vorlagen</h3><p>Feuerstein-Angebot der Woche, neue Speisekarte, saisonale Aktionen und Gutschein-Kampagne.</p></div></div>
-            <div id="mktAnalyticsView" class="mkt-view" style="display:none"><div class="card" style="padding:20px"><h3>Marketing-Statistiken</h3><p>Versand-, Zustell-, Öffnungs- und Klickraten werden nach Anbindung eines Newsletter-Versanddienstes verfügbar.</p><div id="mktStats"></div></div></div>
-            <div id="mktSettingsView" class="mkt-view" style="display:none"><div class="card" style="padding:20px"><h3>Versand &amp; Einstellungen</h3><p>Deine bestehende SMTP-/Gmail-/Brevo-/Resend-Konfiguration bleibt bestehen. Für Kampagnenversand ist ein dedizierter Versanddienst mit Abmeldelinks, Bounce-Verarbeitung und Versandlimits sinnvoll. Gmail ist primär für persönliche Benachrichtigungen geeignet.</p></div></div>
           </div>
         </section>
 

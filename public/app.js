@@ -2369,6 +2369,8 @@ function openItemModal(itemId, catId, preselectedVariantId = null) {
 
   renderItemModalBody();
   setMobileBgScrollLock('item', true);
+  const mobileNav = document.getElementById('customerMobileNav');
+  if (mobileNav) mobileNav.classList.add('item-modal-open');
   document.getElementById('itemModalBackdrop').classList.add('open');
 }
 
@@ -3018,28 +3020,87 @@ function confirmAddToCart() {
 
   saveCart();
   renderCart();
-  animateCartAdd();
+  const addedQty = state.modalQty || 1;
+  const modalThumb = document.getElementById('modalItemThumb');
+  const thumbRect = modalThumb && modalThumb.getClientRects().length ? modalThumb.getBoundingClientRect() : null;
+  const imageUrl = item.image_url ? withMediaVer(item.image_url) : '';
+  const imageStart = thumbRect ? { left: thumbRect.left, top: thumbRect.top, width: thumbRect.width, height: thumbRect.height } : null;
   closeModal('itemModalBackdrop');
-  showToast(`${item.name} hinzugefügt`);
+  window.setTimeout(() => {
+    if (imageUrl && imageStart && window.innerWidth <= 1040) flyAddedItemImageToCart(imageUrl, imageStart, addedQty);
+    else animateCartAdd(addedQty);
+  }, 240);
 }
 
 // ============================================================
 // CART & ORDER MODE
 // ============================================================
-function animateCartAdd() {
+function flyAddedItemImageToCart(imageUrl, sourceRect, addedQty = 1) {
   const orb = document.getElementById('mobTabCartOrb');
-  if (!orb || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (!orb || !sourceRect || !imageUrl) {
+    animateCartAdd(addedQty);
+    return;
+  }
+  const target = orb.getBoundingClientRect();
+  if (!target.width || !target.height || !sourceRect.width || !sourceRect.height) {
+    animateCartAdd(addedQty);
+    return;
+  }
+  const image = document.createElement('img');
+  image.src = imageUrl;
+  image.alt = '';
+  Object.assign(image.style, {
+    position: 'fixed', left: `${sourceRect.left}px`, top: `${sourceRect.top}px`,
+    width: `${sourceRect.width}px`, height: `${sourceRect.height}px`, objectFit: 'cover',
+    borderRadius: '50%', zIndex: '100000', pointerEvents: 'none',
+    boxShadow: '0 8px 24px rgba(0,0,0,.24)', willChange: 'transform, opacity',
+  });
+  document.body.appendChild(image);
+  const dx = target.left + target.width / 2 - sourceRect.left - sourceRect.width / 2;
+  const dy = target.top + target.height / 2 - sourceRect.top - sourceRect.height / 2;
+  const controlX = dx * 0.52;
+  const controlY = dy * 0.42 - 70;
+  const startedAt = performance.now();
+  const duration = 780;
+  const requestFrame = window.requestAnimationFrame
+    ? window.requestAnimationFrame.bind(window)
+    : (callback) => window.setTimeout(() => callback(performance.now()), 16);
+  const fly = (now) => {
+    const t = Math.min(1, Math.max(0, (now - startedAt) / duration));
+    const inv = 1 - t;
+    const x = 2 * inv * t * controlX + t * t * dx;
+    const y = 2 * inv * t * controlY + t * t * dy;
+    const scale = 1 - 0.82 * t;
+    image.style.transform = `translate3d(${x}px,${y}px,0) rotate(${360 * t}deg) scale(${scale})`;
+    image.style.opacity = String(1 - 0.15 * t);
+    if (t < 1) {
+      requestFrame(fly);
+      return;
+    }
+    image.remove();
+    animateCartAdd(addedQty);
+  };
+  requestFrame(fly);
+}
+
+function animateCartAdd(addedQty = 1) {
+  const orb = document.getElementById('mobTabCartOrb');
+  if (!orb) return;
   orb.classList.remove('cart-add-pop');
   void orb.offsetWidth;
   orb.classList.add('cart-add-pop');
-  orb.querySelectorAll('.cart-add-flame').forEach((node) => node.remove());
-  [0, 1, 2, 3, 4, 5, 6].forEach((index) => {
+  orb.querySelectorAll('.cart-add-flame,.cart-inner-flame').forEach((node) => node.remove());
+  // Thin, slow flames stay inside the circular cart button only.
+  for (let index = 0; index < 7; index += 1) {
     const flame = document.createElement('span');
-    flame.className = `cart-add-flame cart-add-flame-${index + 1}`;
+    flame.className = 'cart-inner-flame';
+    flame.style.left = `${30 + index * 6.5}%`;
+    flame.style.height = `${22 + (index % 3) * 2}px`;
+    flame.style.animationDelay = `${index * 90}ms`;
     flame.setAttribute('aria-hidden', 'true');
     orb.appendChild(flame);
     flame.addEventListener('animationend', () => flame.remove(), { once: true });
-  });
+  }
   const badge = document.getElementById('mobTabCartBadge');
   if (badge && badge.style.display !== 'none') {
     badge.classList.remove('cart-count-pop');
@@ -3594,6 +3655,7 @@ function renderCart() {
 }
 
 function openMobileCartFromNav() {
+  keepMobileNavVisibleForNavigation();
   const bd = document.getElementById('customerModalBackdrop');
   if (bd && bd.classList.contains('open')) {
     closeCustomerAppPage();
@@ -3606,6 +3668,8 @@ function toggleMobileCart(open) {
   const backdrop = document.getElementById('mobileCartBackdrop');
   if (!sidebar) return;
   const isMobile = window.innerWidth <= 1040;
+  const mobileNav = document.getElementById('customerMobileNav');
+  if (mobileNav) mobileNav.classList.toggle('cart-open', Boolean(open && isMobile));
   if (open) {
     setMobileBgScrollLock('cart', true);
     sidebar.style.transform = '';
@@ -5475,11 +5539,15 @@ function closeModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.remove('open');
   if (id === 'customerModalBackdrop') {
+    setPortalNavigationOpen(false);
     lockMobileBodyForPortal(false);
     setMobileBottomActiveTab('home');
   } else if (id === 'checkoutModalBackdrop') {
     setMobileBgScrollLock('checkout', false);
   } else if (id === 'itemModalBackdrop') {
+    const mobileNav = document.getElementById('customerMobileNav');
+    if (mobileNav) mobileNav.classList.remove('item-modal-open', 'nav-scroll-hidden');
+    if (typeof _mobileNavScrollTimer !== 'undefined') window.clearTimeout(_mobileNavScrollTimer);
     setMobileBgScrollLock('item', false);
   }
 }
@@ -5643,12 +5711,19 @@ function setMobileBottomActiveTab(tab) {
   });
 }
 
+function setPortalNavigationOpen(open) {
+  const nav = document.getElementById('customerMobileNav');
+  if (nav) nav.classList.toggle('portal-open', Boolean(open));
+}
+
 function lockMobileBodyForPortal(lock) {
   setMobileBgScrollLock('portal', Boolean(lock));
 }
 
 async function openCustomerAppPage(page = 'account') {
+  keepMobileNavVisibleForNavigation();
   toggleMobileCart(false);
+  if (['home', 'gifts', 'orders', 'account'].includes(page)) setMobileBottomActiveTab(page);
   if (page === 'home') {
     closeCustomerAppPage();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5658,8 +5733,10 @@ async function openCustomerAppPage(page = 'account') {
 }
 
 function closeCustomerAppPage() {
+  keepMobileNavVisibleForNavigation();
   const bd = document.getElementById('customerModalBackdrop');
   if (bd) bd.classList.remove('open');
+  setPortalNavigationOpen(false);
   lockMobileBodyForPortal(false);
   setMobileBottomActiveTab('home');
   updateGiftsTabBadge();
@@ -5715,6 +5792,7 @@ async function openCustomerModal(initialTab = '', fromCheckout = false) {
   }
   lockMobileBodyForPortal(true);
   if (portalBd) portalBd.classList.add('open');
+  setPortalNavigationOpen(true);
 }
 
 async function renderCustomerModalContent(initialTab = '') {
@@ -6709,19 +6787,40 @@ async function fallTopLogo(event) {
   if (event && event.preventDefault) event.preventDefault();
   const logo = event && event.currentTarget ? event.currentTarget : document.querySelector('.topbar-logo-link');
   if (!logo || _topLogoFallRunning) return;
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion || !Element.prototype.animate) {
-    openCustomerAppPage('info');
-    return;
-  }
+  const cartTarget = () => {
+    const candidates = window.innerWidth <= 1040
+      ? [document.getElementById('mobTabCartBtn'), document.getElementById('mobileCartBar'), document.querySelector('#cartSidebar .cart-head-brand')]
+      : [document.querySelector('#cartSidebar .cart-head-brand'), document.getElementById('mobileCartBar'), document.getElementById('mobTabCartBtn')];
+    return candidates.find((el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const st = window.getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && st.display !== 'none' && st.visibility !== 'hidden';
+    }) || null;
+  };
 
   _topLogoFallRunning = true;
   const start = logo.getBoundingClientRect();
+  const clickedPosition = { left: start.left, top: start.top };
+  const pausedAnimationTimes = logo.getAnimations()
+    .filter((animation) => typeof animation.animationName === 'string')
+    .map((animation, index) => ({ name: animation.animationName, index, currentTime: animation.currentTime }));
+  let startingAngle = 0;
+  try {
+    const transform = window.getComputedStyle(logo).transform;
+    if (transform && transform !== 'none') {
+      const matrix = new DOMMatrixReadOnly(transform);
+      startingAngle = Math.atan2(matrix.b, matrix.a) * (180 / Math.PI);
+    }
+  } catch (_err) {
+    startingAngle = 0;
+  }
+  const returnAngle = 1440 + startingAngle;
   const layoutWidth = Number(logo.offsetWidth) || start.width;
   const layoutHeight = Number(logo.offsetHeight) || start.height;
-  const badgeSize = Math.max(1, Math.round(Math.min(layoutWidth, layoutHeight)));
-  const badgeLeft = start.left + (start.width - badgeSize) / 2;
-  const badgeTop = start.top + (start.height - badgeSize) / 2;
+  const badgeSize = Math.max(1, Math.round(Math.min(layoutWidth || start.width, layoutHeight || start.height)));
+  const badgeLeft = clickedPosition.left + (start.width - badgeSize) / 2;
+  const badgeTop = clickedPosition.top + (start.height - badgeSize) / 2;
   const clone = logo.cloneNode(true);
   clone.removeAttribute('id');
   clone.removeAttribute('href');
@@ -6736,33 +6835,113 @@ async function fallTopLogo(event) {
     zIndex: '100000', pointerEvents: 'none', visibility: 'visible',
   });
   const cloneImage = clone.querySelector('img');
-  if (cloneImage) Object.assign(cloneImage.style, { display: 'block', width: '100%', height: '100%', maxWidth: 'none', maxHeight: 'none', objectFit: 'contain', objectPosition: 'center', transform: 'none' });
+  if (cloneImage) Object.assign(cloneImage.style, { display: 'block', width: '100%', height: '100%', maxWidth: 'none', maxHeight: 'none', objectFit: 'contain', objectPosition: 'center', borderRadius: '50%', background: '#fff', padding: '0', transform: 'none' });
   logo.classList.add('top-logo-fall-hidden');
   document.body.appendChild(clone);
 
   try {
-    await clone.animate(
-      [
-        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
-        { transform: `translateY(${window.innerHeight + badgeSize + 32}px) rotate(540deg)`, opacity: 1 },
-      ],
-      { duration: 760, easing: 'cubic-bezier(.42,0,.8,.45)', fill: 'forwards' }
-    ).finished;
+    const target = cartTarget();
+    const targetRect = target ? target.getBoundingClientRect() : null;
+    const targetDX = targetRect
+      ? targetRect.left + targetRect.width / 2 - badgeLeft - badgeSize / 2
+      : window.innerWidth - badgeLeft - badgeSize - 8;
+    const targetDY = targetRect
+      ? targetRect.top + targetRect.height / 2 - badgeTop - badgeSize / 2
+      : window.innerHeight - badgeTop - badgeSize - 10;
+    const controlX = targetDX * 0.5;
+    const controlY = Math.max(100, targetDY * 0.72 + 110);
+    const startTime = performance.now();
+    const duration = 1750;
+    const requestFrame = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (callback) => window.setTimeout(() => callback(performance.now()), 16);
 
-    // Respawn above the same horizontal spot and roll back into the continuously rolling logo.
-    clone.style.top = `${-badgeSize - 10}px`;
-    clone.style.left = `${badgeLeft}px`;
-    clone.style.transform = 'none';
-    await clone.animate(
-      [
-        { transform: 'translateY(0) rotate(0deg)' },
-        { transform: `translateY(${badgeTop + badgeSize + 10}px) rotate(900deg)` },
-      ],
-      { duration: 1050, easing: 'linear', fill: 'forwards' }
-    ).finished;
+    // A frame-driven quadratic path keeps the logo moving continuously, even without WAAPI.
+    const moveIntoCart = (now) => {
+      const t = Math.min(1, Math.max(0, (now - startTime) / duration));
+      const inv = 1 - t;
+      const x = 2 * inv * t * controlX + t * t * targetDX;
+      const y = 2 * inv * t * controlY + t * t * targetDY;
+      const scale = 1 - 0.92 * t * t;
+      clone.style.transform = `translate3d(${x}px,${y}px,0) rotate(${1080 * t}deg) scale(${scale})`;
+      clone.style.opacity = String(1 - 0.12 * t);
+      if (t < 1) {
+        requestFrame(moveIntoCart);
+        return;
+      }
+
+      // It fully disappears into the cart, then re-enters from above instead of popping back.
+      clone.style.transform = `translate3d(${targetDX}px,${targetDY}px,0) rotate(1080deg) scale(.035)`;
+      clone.style.opacity = '0';
+      window.setTimeout(() => {
+        clone.style.left = `${badgeLeft}px`;
+        clone.style.top = `${badgeTop}px`;
+        const fromAbove = -badgeTop - badgeSize - 18;
+        clone.style.transform = `translate3d(-8px,${fromAbove}px,0) rotate(1080deg) scale(.72)`;
+        clone.style.opacity = '0';
+        const returnStart = performance.now();
+        const returnDuration = 900;
+        const fallBackFromTop = (returnNow) => {
+          const r = Math.min(1, Math.max(0, (returnNow - returnStart) / returnDuration));
+          const y = fromAbove * (1 - r);
+          const x = -8 * (1 - r);
+          clone.style.transform = `translate3d(${x}px,${y}px,0) rotate(${1080 + (returnAngle - 1080) * r}deg) scale(${0.72 + 0.28 * r})`;
+          clone.style.opacity = String(Math.min(1, r * 2.8));
+          if (r < 1) {
+            requestFrame(fallBackFromTop);
+            return;
+          }
+
+          // Two small, damped 2D tennis-ball bounces before settling back into the logo spot.
+          const bounceFrames = [
+            { t: 0, y: 0, squash: 1 },
+            { t: 0.15, y: -42, squash: 1 },
+            { t: 0.33, y: 0, squash: 0.78 },
+            { t: 0.43, y: 0, squash: 1 },
+            { t: 0.59, y: -21, squash: 1 },
+            { t: 0.78, y: 0, squash: 0.84 },
+            { t: 0.9, y: 0, squash: 1 },
+            { t: 1, y: 0, squash: 1 },
+          ];
+          const bounceStart = performance.now();
+          const bounceDuration = 860;
+          const settleWithBounces = (bounceNow) => {
+            const b = Math.min(1, Math.max(0, (bounceNow - bounceStart) / bounceDuration));
+            let i = 0;
+            while (i < bounceFrames.length - 2 && b > bounceFrames[i + 1].t) i += 1;
+            const a = bounceFrames[i];
+            const next = bounceFrames[i + 1];
+            const segment = Math.min(1, (b - a.t) / (next.t - a.t));
+            const eased = segment * segment * (3 - 2 * segment);
+            const bounceY = a.y + (next.y - a.y) * eased;
+            const squash = a.squash + (next.squash - a.squash) * eased;
+            clone.style.transform = `translate3d(0,${bounceY}px,0) rotate(${returnAngle}deg) scale(1,${squash})`;
+            if (b < 1) {
+              requestFrame(settleWithBounces);
+              return;
+            }
+            // Match the paused wheel angle exactly so resuming it does not jump after landing.
+            clone.style.transform = `translate3d(0,0,0) rotate(${returnAngle}deg) scale(1)`;
+            // Resume the wheel from its exact click-time CSS animation phase and screen position.
+            const liveAnimations = logo.getAnimations()
+              .filter((animation) => typeof animation.animationName === 'string');
+            pausedAnimationTimes.forEach((saved) => {
+              const live = liveAnimations[saved.index];
+              if (live && live.animationName === saved.name && saved.currentTime != null) live.currentTime = saved.currentTime;
+            });
+            logo.classList.remove('top-logo-fall-hidden');
+            requestFrame(() => {
+              clone.remove();
+              _topLogoFallRunning = false;
+            });
+          };
+          requestFrame(settleWithBounces);
+        };
+        requestFrame(fallBackFromTop);
+      }, 180);
+    };
+    requestFrame(moveIntoCart);
   } catch (_err) {
-    // Even if a browser cancels the motion, restore the original rolling badge.
-  } finally {
     clone.remove();
     logo.classList.remove('top-logo-fall-hidden');
     _topLogoFallRunning = false;
@@ -6780,5 +6959,30 @@ function dismissCookies(choice) {
   localStorage.setItem('fs_cookie_choice', choice);
   document.getElementById('cookieBanner').style.display = 'none';
 }
+
+
+let _mobileNavScrollTimer = 0;
+let _mobileNavScrollIgnoreUntil = 0;
+function keepMobileNavVisibleForNavigation() {
+  if (window.innerWidth > 1040) return;
+  _mobileNavScrollIgnoreUntil = performance.now() + 1400;
+  window.clearTimeout(_mobileNavScrollTimer);
+  const nav = document.getElementById('customerMobileNav');
+  if (nav) nav.classList.remove('nav-scroll-hidden');
+}
+function temporarilyHideMobileNavDuringScroll(event) {
+  if (window.innerWidth > 1040 || performance.now() < _mobileNavScrollIgnoreUntil) return;
+  const target = event && event.target;
+  if (target && target.closest && target.closest('#customerMobileNav')) return;
+  const nav = document.getElementById('customerMobileNav');
+  if (!nav) return;
+  nav.classList.add('nav-scroll-hidden');
+  window.clearTimeout(_mobileNavScrollTimer);
+  _mobileNavScrollTimer = window.setTimeout(() => {
+    nav.classList.remove('nav-scroll-hidden');
+  }, 430);
+}
+document.addEventListener('scroll', temporarilyHideMobileNavDuringScroll, { capture: true, passive: true });
+window.addEventListener('scroll', temporarilyHideMobileNavDuringScroll, { passive: true });
 
 init();

@@ -9819,3 +9819,398 @@ body.mobile-cart-locked {
 .logo-reviews-bar #heroPreorderPill{min-width:190px;height:48px;padding:11px 18px;font-size:14px;gap:7px}
 @media(max-width:520px){.logo-reviews-bar #heroPreorderPill{min-width:158px;height:44px;padding:9px 11px;font-size:12.5px;gap:6px}}
 @media(max-width:380px){.logo-reviews-bar #heroPreorderPill{min-width:140px;height:40px;padding:8px 8px;font-size:11.5px;gap:5px}}
+
+/* Category preview based on the reference: orange rail, white active pill, translucent outlined neighbors. */
+.cat-tabs-bar,.cat-tabs-bar.is-stuck{height:76px!important;gap:12px!important;padding:0 18px!important;background:linear-gradient(110deg,#f97316 0%,#ea580c 58%,#dc4b08 100%)!important;border:0!important;border-bottom:1px solid rgba(255,224,189,.45)!important;border-radius:0 0 23px 23px!important;box-shadow:0 7px 18px rgba(154,52,18,.18)!important}
+.cat-home-icon,.cat-tabs-bar.is-stuck .cat-home-icon{width:54px!important;height:54px!important;flex:0 0 54px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important}
+.cat-home-face{border:2px solid rgba(255,255,255,.82)!important;box-shadow:0 3px 10px rgba(85,37,16,.18),inset 0 1px 2px rgba(255,255,255,.95)!important}
+.cat-home-front{background:#fff!important}
+.cat-home-front img{width:40px!important;height:40px!important;object-fit:contain!important}
+.cat-pills{flex:1 1 auto!important;min-width:0!important;gap:10px!important;padding:0 4px!important;scroll-padding-left:4px!important;scroll-snap-type:x proximity!important;scroll-behavior:smooth!important}
+.cat-tabs-bar .cat-pill,.cat-tabs-bar.is-stuck .cat-pill{min-height:48px!important;padding:10px 20px!important;border:2px solid rgba(255,255,255,.46)!important;border-radius:999px!important;background:rgba(255,255,255,.11)!important;color:#fff!important;box-shadow:none!important;font-size:16px!important;font-weight:750!important;line-height:1.15!important;white-space:nowrap!important;scroll-snap-align:start}
+.cat-tabs-bar .cat-pill:hover,.cat-tabs-bar.is-stuck .cat-pill:hover{background:rgba(255,255,255,.22)!important;border-color:rgba(255,255,255,.82)!important;color:#fff!important}
+.cat-tabs-bar .cat-pill.active,.cat-tabs-bar.is-stuck .cat-pill.active{background:#fff!important;border-color:#fff!important;color:#c2410c!important;box-shadow:0 4px 12px rgba(112,39,10,.18)!important;font-weight:850!important}
+@media(max-width:720px){
+  .cat-tabs-bar,.cat-tabs-bar.is-stuck{height:70px!important;gap:9px!important;padding:0 12px!important;border-radius:0 0 20px 20px!important}
+  .cat-home-icon,.cat-tabs-bar.is-stuck .cat-home-icon{width:48px!important;height:48px!important;flex-basis:48px!important}
+  .cat-home-front img{width:36px!important;height:36px!important}
+  .cat-pills{gap:8px!important}
+  .cat-tabs-bar .cat-pill,.cat-tabs-bar.is-stuck .cat-pill{min-height:44px!important;padding:9px 16px!important;font-size:14px!important}
+}
+@media(max-width:380px){
+  .cat-tabs-bar,.cat-tabs-bar.is-stuck{height:64px!important;padding:0 9px!important;gap:7px!important}
+  .cat-home-icon,.cat-tabs-bar.is-stuck .cat-home-icon{width:42px!important;height:42px!important;flex-basis:42px!important}
+  .cat-home-front img{width:32px!important;height:32px!important}
+  .cat-tabs-bar .cat-pill,.cat-tabs-bar.is-stuck .cat-pill{min-height:40px!important;padding:8px 13px!important;font-size:12.5px!important}
+}
+
+/* Header brand becomes a black pizza pan, with the restaurant logo inset as a white center label. */
+.topbar-logo-link{border:3px solid transparent!important;background:radial-gradient(circle at 32% 24%,#4a4a4a 0%,#252525 24%,#111 66%,#070707 100%) padding-box,conic-gradient(from 18deg,#b4b4b4 0%,#292929 16%,#737373 27%,#181818 45%,#a0a0a0 61%,#242424 78%,#8c8c8c 100%) border-box!important;box-shadow:0 8px 17px rgba(0,0,0,.38),inset 0 2px 3px rgba(255,255,255,.25),inset 0 -5px 8px rgba(0,0,0,.62)!important}
+.topbar-logo-link::before{content:"";position:absolute;inset:3px;border:1px solid rgba(255,255,255,.24);border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.42);pointer-events:none;z-index:1}
+.topbar-logo-link img{position:relative;z-index:2;width:82%;height:82%;border-radius:50%;background:#fff;padding:2px;object-fit:contain;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.top-logo-fall-clone{border:3px solid transparent!important;background:radial-gradient(circle at 32% 24%,#4a4a4a 0%,#252525 24%,#111 66%,#070707 100%) padding-box,conic-gradient(from 18deg,#b4b4b4 0%,#292929 16%,#737373 27%,#181818 45%,#a0a0a0 61%,#242424 78%,#8c8c8c 100%) border-box!important;box-shadow:0 8px 17px rgba(0,0,0,.38),inset 0 2px 3px rgba(255,255,255,.25),inset 0 -5px 8px rgba(0,0,0,.62)!important}
+
+/* Thin pan rim and a comfortably inset, fully visible logo. */
+.topbar-logo-link{border-width:1px!important;box-shadow:0 5px 12px rgba(0,0,0,.32),inset 0 1px 2px rgba(255,255,255,.2),inset 0 -3px 6px rgba(0,0,0,.58)!important}
+.topbar-logo-link::before{inset:2px;border-width:1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.topbar-logo-link img{width:74%!important;height:74%!important;max-width:74%!important;max-height:74%!important;object-fit:contain!important;padding:1px!important}
+.top-logo-fall-clone{border-width:1px!important;box-shadow:0 5px 12px rgba(0,0,0,.32),inset 0 1px 2px rgba(255,255,255,.2),inset 0 -3px 6px rgba(0,0,0,.58)!important}
+.top-logo-fall-clone img{width:74%!important;height:74%!important;max-width:74%!important;max-height:74%!important;flex:0 0 74%!important;object-fit:contain!important;padding:1px!important}
+
+/* Let the full Feuerstein wordmark fill the plate without clipping. */
+.topbar-logo-link img{width:94%!important;height:94%!important;max-width:94%!important;max-height:94%!important;object-fit:contain!important;padding:0!important}
+.top-logo-fall-clone img{width:94%!important;height:94%!important;max-width:94%!important;max-height:94%!important;flex:0 0 94%!important;object-fit:contain!important;padding:0!important}
+
+/* The wordmark fills the top face; only a fine black pan rim remains visible. */
+.topbar-logo-link{border:1px solid #050505!important;background:#050505!important;box-shadow:0 2px 5px rgba(0,0,0,.25)!important}
+.topbar-logo-link::before{inset:1px;border:0!important;box-shadow:none!important}
+.topbar-logo-link img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important;padding:0!important;box-shadow:none!important}
+.top-logo-fall-clone{border:1px solid #050505!important;background:#050505!important;box-shadow:0 2px 5px rgba(0,0,0,.25)!important}
+.top-logo-fall-clone img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;flex:0 0 100%!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important;padding:0!important;box-shadow:none!important}
+
+/* Show the Feuerstein wordmark by itself: no artificial pan, coin rim, or circular crop. */
+.topbar-logo-link{width:95px!important;height:70px!important;min-width:95px!important;max-width:95px!important;flex:0 0 95px!important;padding:0!important;border:0!important;border-radius:0!important;overflow:visible!important;background:transparent!important;box-shadow:none!important}
+.topbar-logo-link::before{display:none!important}
+.topbar-logo-link img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
+.top-logo-fall-clone{border:0!important;border-radius:0!important;overflow:visible!important;background:transparent!important;box-shadow:none!important}
+.top-logo-fall-clone img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;flex:0 0 100%!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
+@media(max-width:720px){.topbar-logo-link{width:73px!important;height:54px!important;min-width:73px!important;max-width:73px!important;flex-basis:73px!important}}
+
+/* Restore the round logo-wheel badge: clean white face and a fine warm rim, no black plate. */
+.topbar-logo-link{width:70px!important;height:70px!important;min-width:70px!important;max-width:70px!important;flex:0 0 70px!important;padding:4px!important;border:1.5px solid transparent!important;border-radius:50%!important;overflow:hidden!important;background:linear-gradient(145deg,#fff 0%,#fff 72%,#fff8f0 100%) padding-box,linear-gradient(135deg,#bf6b38,#f4c38a,#a94f24) border-box!important;box-shadow:0 4px 10px rgba(70,42,25,.2),inset 0 1px 2px rgba(255,255,255,.95)!important}
+.topbar-logo-link::before{display:none!important}
+.topbar-logo-link img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important;background:#fff!important;padding:0!important;box-shadow:none!important}
+.top-logo-fall-clone{border:1.5px solid transparent!important;border-radius:50%!important;overflow:hidden!important;background:linear-gradient(145deg,#fff 0%,#fff 72%,#fff8f0 100%) padding-box,linear-gradient(135deg,#bf6b38,#f4c38a,#a94f24) border-box!important;box-shadow:0 4px 10px rgba(70,42,25,.2),inset 0 1px 2px rgba(255,255,255,.95)!important}
+.top-logo-fall-clone img{width:92%!important;height:92%!important;max-width:92%!important;max-height:92%!important;flex:0 0 92%!important;object-fit:contain!important;border-radius:50%!important;background:#fff!important;padding:0!important;box-shadow:none!important}
+@media(max-width:720px){.topbar-logo-link{width:54px!important;height:54px!important;min-width:54px!important;max-width:54px!important;flex-basis:54px!important;padding:3px!important}}
+
+/* Keep the round logo wheel turning steadily; no easing pause or hold. */
+.topbar-logo-link{transform-origin:50% 50%!important;animation:feuersteinLogoWheelSpin 4s linear infinite!important}
+@keyframes feuersteinLogoWheelSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* Slow continuous wheel rotation plus a longer, gentle side-to-side roll. */
+.topbar-logo-link{animation:feuersteinLogoWheelSpin 14s linear infinite!important;translate:0 0;animation-composition:replace}
+@keyframes feuersteinLogoWheelTravel{from{translate:0 0}to{translate:150px 0}}
+.topbar-logo-link{animation-name:feuersteinLogoWheelSpin,feuersteinLogoWheelTravel!important;animation-duration:14s,8s!important;animation-timing-function:linear,linear!important;animation-iteration-count:infinite,infinite!important;animation-direction:normal,alternate!important}
+.top-logo-fall-clone{animation:none!important;translate:none!important;will-change:transform,opacity}
+@media(max-width:720px){.topbar-logo-link{animation-duration:14s,6s!important}.topbar-logo-link{animation-name:feuersteinLogoWheelSpin,feuersteinLogoWheelTravel!important}.topbar-logo-link{animation-name:feuersteinLogoWheelSpin,feuersteinLogoWheelTravel!important}}
+@keyframes feuersteinLogoWheelSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.top-logo-fall-clone{pointer-events:none!important}
+
+/* Keep the returning wheel pixel-matched to the live header logo during handoff. */
+.top-logo-fall-clone img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;flex:0 0 100%!important}
+
+/* Keep the app's main four-page bar (home, gifts, orders, account) usable above portal pages. */
+@media(max-width:1040px){
+  #customerMobileNav{z-index:230!important;display:flex!important}
+  #customerModalBackdrop.cust-app-backdrop{z-index:160!important;inset:0!important;bottom:0!important}
+  #customerModalBackdrop.cust-app-backdrop .cust-app-portal{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 96px - env(safe-area-inset-bottom,0px))!important}
+}
+
+@media(max-width:1040px){
+  #customerMobileNav.portal-open #mobTabCartBtn{display:none!important}
+  #customerMobileNav.portal-open .m-tab[data-app-tab]{flex:1 1 25%!important;min-width:0!important;max-width:none!important}
+}
+
+/* Portal navigation includes the cart as well: five equal, always-visible destinations. */
+@media(max-width:1040px){
+  #customerMobileNav.portal-open #mobTabCartBtn{display:flex!important;flex:1 1 20%!important;min-width:0!important}
+  #customerMobileNav.portal-open .m-tab[data-app-tab]{flex:1 1 20%!important;min-width:0!important;max-width:none!important}
+}
+
+/* YouTube-style mobile dock: black capsule, white icons, soft-gray active pill. */
+@media(max-width:1040px){
+  #customerMobileNav.mobile-app-tabbar{
+    display:flex!important;position:fixed!important;left:50%!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+    width:min(calc(100% - 40px),560px)!important;height:78px!important;box-sizing:border-box!important;
+    padding:6px 9px!important;gap:7px!important;transform:translateX(-50%)!important;
+    justify-content:space-between!important;align-items:center!important;overflow:visible!important;
+    background:#050505!important;border:1px solid #252525!important;border-radius:999px!important;
+    box-shadow:0 10px 30px rgba(0,0,0,.42)!important;z-index:230!important;
+  }
+  #customerMobileNav .m-tab,
+  #customerMobileNav.portal-open .m-tab[data-app-tab],
+  #customerMobileNav.portal-open #mobTabCartBtn{
+    display:flex!important;flex:1 1 20%!important;min-width:0!important;max-width:none!important;height:64px!important;
+    padding:6px 2px!important;border:0!important;border-radius:999px!important;background:transparent!important;
+    color:#f7f7f7!important;align-items:center!important;justify-content:center!important;transform:none!important;
+  }
+  #customerMobileNav .m-tab.active{background:#3b3b3b!important;color:#fff!important}
+  #customerMobileNav .m-tab.active::after{display:none!important}
+  #customerMobileNav .m-tab .ico{width:34px!important;height:34px!important;color:#fff!important;filter:none!important;transform:none!important}
+  #customerMobileNav .m-tab .ico-premium .ico-fill-body,
+  #customerMobileNav .m-tab.active .ico-premium .ico-fill-body{fill:transparent!important;stroke:#fff!important}
+  #customerMobileNav .m-tab .ico-premium .ico-cutout,
+  #customerMobileNav .m-tab .ico-premium .ico-cutout-door{stroke:#fff!important;fill:transparent!important}
+  #customerMobileNav .m-tab-cart-center{flex:1 1 20%!important;padding:6px 2px!important;color:#fff!important}
+  #customerMobileNav .m-tab-cart-orb{width:40px!important;height:40px!important;margin:0!important;border:0!important;border-radius:0!important;
+    background:transparent!important;color:#fff!important;box-shadow:none!important}
+  #customerMobileNav .ico-cart-big{width:34px!important;height:34px!important;color:#fff!important}
+  #customerMobileNav.portal-open #mobTabCartBtn{display:flex!important}
+  #customerModalBackdrop.cust-app-backdrop .cust-app-portal{
+    bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+    max-height:calc(100dvh - 114px - env(safe-area-inset-bottom,0px))!important;
+  }
+}
+
+/* Feuerstein orange variant of the reference dock. */
+@media(max-width:1040px){
+  #customerMobileNav.mobile-app-tabbar{background:#ea580c!important;border-color:#c94d0b!important;box-shadow:0 10px 30px rgba(234,88,12,.34)!important}
+  #customerMobileNav .m-tab.active{background:rgba(255,255,255,.22)!important;color:#fff!important}
+}
+
+/* Smaller frosted-glass navigation dock, with Feuerstein-orange icons. */
+@media(max-width:1040px){
+  #customerMobileNav.mobile-app-tabbar{
+    width:min(calc(100% - 40px),560px)!important;height:70px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+    padding:5px 8px!important;gap:5px!important;background:rgba(255,255,255,.34)!important;
+    border:1px solid rgba(234,88,12,.34)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+    box-shadow:0 8px 24px rgba(20,20,20,.18)!important
+  }
+  #customerMobileNav .m-tab,#customerMobileNav.portal-open .m-tab[data-app-tab],#customerMobileNav.portal-open #mobTabCartBtn{
+    height:56px!important;color:#ea580c!important
+  }
+  #customerMobileNav .m-tab.active{background:rgba(234,88,12,.17)!important;color:#c2410c!important}
+  #customerMobileNav .m-tab .ico,#customerMobileNav .ico-cart-big{width:31px!important;height:31px!important;color:#ea580c!important}
+  #customerMobileNav .m-tab .ico-premium .ico-fill-body,
+  #customerMobileNav .m-tab.active .ico-premium .ico-fill-body{fill:transparent!important;stroke:#ea580c!important}
+  #customerMobileNav .m-tab .ico-premium .ico-cutout,
+  #customerMobileNav .m-tab .ico-premium .ico-cutout-door{stroke:#ea580c!important;fill:transparent!important}
+  #customerMobileNav .m-tab-cart-orb{width:36px!important;height:36px!important;color:#ea580c!important}
+  #customerModalBackdrop.cust-app-backdrop .cust-app-portal{
+    bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;
+    max-height:calc(100dvh - 104px - env(safe-area-inset-bottom,0px))!important
+  }
+}
+
+/* Restore expressive selected states: orange house with its white door, larger active cart. */
+@media(max-width:1040px){
+  #customerMobileNav .m-tab.active{background:rgba(234,88,12,.16)!important;color:#ea580c!important}
+  #customerMobileNav .m-tab.active .ico{transform:scale(1.14)!important;filter:drop-shadow(0 2px 3px rgba(234,88,12,.2))!important}
+  #customerMobileNav .m-tab[data-app-tab="home"].active .ico-fill-body{fill:#ea580c!important;stroke:#ea580c!important}
+  #customerMobileNav .m-tab[data-app-tab="home"].active .ico-cutout-door{fill:#fff!important;stroke:#fff!important}
+  #customerMobileNav.cart-open #mobTabCartBtn{background:rgba(234,88,12,.16)!important;color:#ea580c!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .m-tab-cart-orb{width:44px!important;height:44px!important;transform:scale(1.08)!important}
+}
+
+/* Clear selected treatment for every destination, not only the home glyph. */
+@media(max-width:1040px){
+  #customerMobileNav .m-tab.active{background:rgba(234,88,12,.22)!important;color:#c2410c!important}
+  #customerMobileNav .m-tab.active .ico{transform:scale(1.16)!important;filter:drop-shadow(0 2px 4px rgba(234,88,12,.24))!important}
+  #customerMobileNav .m-tab[data-app-tab="gifts"].active .ico-fill-body,
+  #customerMobileNav .m-tab[data-app-tab="orders"].active .ico-fill-body,
+  #customerMobileNav .m-tab[data-app-tab="account"].active .ico-fill-body{fill:#ea580c!important;stroke:#ea580c!important}
+  #customerMobileNav .m-tab[data-app-tab="gifts"].active .ico-cutout,
+  #customerMobileNav .m-tab[data-app-tab="orders"].active .ico-cutout,
+  #customerMobileNav .m-tab[data-app-tab="account"].active .ico-cutout{stroke:#fff!important}
+  #customerMobileNav .m-tab[data-app-tab="account"].active .ico-cutout-door{fill:#fff!important;stroke:#fff!important}
+  #customerMobileNav.cart-open #mobTabCartBtn{background:rgba(234,88,12,.22)!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .ico-cart-big{transform:scale(1.13)!important}
+}
+
+/* Auto-hide the floating dock while any mobile content is scrolling; restore after the scroll settles. */
+@media(max-width:1040px){
+  #customerMobileNav{transition:transform .22s ease,opacity .18s ease!important}
+  #customerMobileNav.nav-scroll-hidden{transform:translate(-50%,calc(100% + 18px))!important;opacity:0!important;pointer-events:none!important}
+}
+
+/* Give the cart a larger Feuerstein-orange centerpiece inside the frosted dock. */
+@media(max-width:1040px){
+  #customerMobileNav .m-tab-cart-orb{
+    width:46px!important;height:46px!important;margin:0!important;border:2px solid rgba(255,255,255,.86)!important;border-radius:50%!important;
+    background:#ea580c!important;color:#fff!important;box-shadow:0 4px 12px rgba(234,88,12,.38)!important
+  }
+  #customerMobileNav .ico-cart-big{width:28px!important;height:28px!important;color:#fff!important;stroke:#fff!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .m-tab-cart-orb{width:50px!important;height:50px!important;transform:scale(1.04)!important}
+}
+
+/* Keep the floating navigation completely out of the pizza/extra picker so it never covers prices or actions. */
+@media(max-width:1040px){
+  #customerMobileNav.item-modal-open{transform:translate(-50%,calc(100% + 18px))!important;opacity:0!important;pointer-events:none!important}
+}
+
+/* Further emphasize the cart button without changing the five-tab dock layout. */
+@media(max-width:1040px){
+  #customerMobileNav .m-tab-cart-orb{width:54px!important;height:54px!important;flex:0 0 54px!important}
+  #customerMobileNav .ico-cart-big{width:33px!important;height:33px!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .m-tab-cart-orb{width:58px!important;height:58px!important;flex-basis:58px!important;transform:scale(1.05)!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .ico-cart-big{width:35px!important;height:35px!important}
+}
+
+/* Bigger circular cart centerpiece; when selected, add a true round golden outline (never an oval pill). */
+@media(max-width:1040px){
+  #customerMobileNav .m-tab-cart-orb{
+    position:relative!important;width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;
+    max-width:60px!important;max-height:60px!important;flex:0 0 60px!important;aspect-ratio:1/1!important;
+    box-sizing:border-box!important;border-radius:50%!important;overflow:visible!important
+  }
+  #customerMobileNav .ico-cart-big{width:36px!important;height:36px!important}
+  #customerMobileNav.cart-open #mobTabCartBtn{background:transparent!important;border-radius:50%!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .m-tab-cart-orb{
+    width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;
+    max-width:64px!important;max-height:64px!important;flex-basis:64px!important;aspect-ratio:1/1!important;
+    transform:none!important;box-shadow:0 4px 13px rgba(234,88,12,.4)!important
+  }
+  #customerMobileNav.cart-open #mobTabCartBtn .m-tab-cart-orb::before{
+    content:""!important;position:absolute!important;inset:-5px!important;border:2.5px solid #f2c14e!important;
+    border-radius:50%!important;box-shadow:0 0 10px rgba(242,193,78,.48)!important;pointer-events:none!important
+  }
+  #customerMobileNav.cart-open #mobTabCartBtn .ico-cart-big{width:38px!important;height:38px!important}
+}
+
+/* Identical oval active pill for Home, Gifts, Orders, and Account. */
+@media(max-width:1040px){
+  #customerMobileNav .m-tab[data-app-tab].active{
+    background:rgba(234,88,12,.24)!important;border:1px solid rgba(234,88,12,.38)!important;
+    border-radius:999px!important;box-shadow:0 2px 9px rgba(234,88,12,.14)!important
+  }
+}
+
+/* Water-glass translucent dock: visible background shows through, with a soft YouTube-like glass capsule. */
+@media(max-width:1040px){
+  #customerMobileNav.mobile-app-tabbar{
+    background:linear-gradient(112deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.17) 48%,rgba(255,255,255,.26) 100%)!important;
+    border:1px solid rgba(255,255,255,.70)!important;
+    backdrop-filter:blur(24px) saturate(180%)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.68),inset 0 -1px 0 rgba(255,255,255,.2),0 10px 26px rgba(25,35,45,.19)!important;
+    isolation:isolate
+  }
+  #customerMobileNav::before{
+    content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;z-index:0;
+    background:linear-gradient(125deg,rgba(255,255,255,.28),transparent 42%,rgba(255,255,255,.1) 70%,rgba(255,255,255,.23));
+  }
+  #customerMobileNav .m-tab{z-index:1}
+}
+
+/* Clearer watery glass: let shapes behind the dock show through while softening them. */
+@media(max-width:1040px){
+  #customerMobileNav.mobile-app-tabbar{
+    background:rgba(255,255,255,.075)!important;
+    backdrop-filter:blur(13px) saturate(155%)!important;-webkit-backdrop-filter:blur(13px) saturate(155%)!important;
+    border-color:rgba(255,255,255,.58)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.50),inset 0 -1px 0 rgba(255,255,255,.12),0 9px 24px rgba(22,30,38,.13)!important
+  }
+  #customerMobileNav::before{
+    background:linear-gradient(122deg,rgba(255,255,255,.16),transparent 43%,rgba(255,255,255,.055) 70%,rgba(255,255,255,.13))!important
+  }
+  #customerMobileNav::after{
+    content:"";position:absolute;left:14%;right:14%;top:1px;height:1px;border-radius:50%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);pointer-events:none;z-index:2
+  }
+  #customerMobileNav .m-tab[data-app-tab].active{
+    flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;
+    background:rgba(234,88,12,.20)!important
+  }
+  #customerMobileNav .m-tab[data-app-tab].active .ico{filter:drop-shadow(0 1px 3px rgba(255,255,255,.55)) drop-shadow(0 2px 3px rgba(234,88,12,.2))!important}
+}
+
+/* Restore the previous, softer glass treatment and original active-pill width. */
+@media(max-width:1040px){
+  #customerMobileNav.mobile-app-tabbar{
+    background:linear-gradient(112deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.17) 48%,rgba(255,255,255,.26) 100%)!important;
+    border-color:rgba(255,255,255,.70)!important;
+    backdrop-filter:blur(24px) saturate(180%)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.68),inset 0 -1px 0 rgba(255,255,255,.2),0 10px 26px rgba(25,35,45,.19)!important
+  }
+  #customerMobileNav::before{background:linear-gradient(125deg,rgba(255,255,255,.28),transparent 42%,rgba(255,255,255,.1) 70%,rgba(255,255,255,.23))!important}
+  #customerMobileNav::after{content:none!important;display:none!important}
+  #customerMobileNav .m-tab[data-app-tab].active{flex:1 1 20%!important;width:auto!important;min-width:0!important;max-width:none!important;background:rgba(234,88,12,.24)!important}
+}
+
+/* Small confirmation bubble rises above the cart when an item is added. */
+.m-tab-cart-orb .cart-added-bubble{
+  position:absolute;z-index:8;left:50%;top:-34px;white-space:nowrap;padding:5px 9px;border-radius:999px;
+  background:#fff;color:#c2410c;border:1px solid #f2c14e;box-shadow:0 4px 12px rgba(80,45,10,.18);
+  font-size:11px;font-weight:850;line-height:1.1;opacity:0;pointer-events:none;
+  animation:cartAddedBubbleRise 1.08s cubic-bezier(.2,.68,.28,1) forwards
+}
+@keyframes cartAddedBubbleRise{
+  0%{opacity:0;transform:translate(-50%,8px) scale(.75)}
+  18%{opacity:1;transform:translate(-50%,0) scale(1)}
+  72%{opacity:1;transform:translate(-50%,-13px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-23px) scale(.92)}
+}
+
+/* Full-width flame sweep and +N bubble after adding a selection, across the whole dock. */
+@media(max-width:1040px){
+  #customerMobileNav.nav-fire-run{filter:drop-shadow(0 0 12px rgba(255,158,52,.7))}
+  #customerMobileNav .nav-fire-flame{
+    position:absolute;z-index:8;bottom:2px;width:12px;height:25px;border-radius:55% 45% 55% 45%;
+    background:linear-gradient(0deg,#fffbd0 0%,#ffd15c 28%,#ff8a24 66%,rgba(249,115,22,0) 100%);
+    filter:drop-shadow(0 0 5px rgba(255,175,64,.78));clip-path:polygon(50% 0,66% 32%,100% 57%,83% 100%,20% 100%,0 60%,35% 39%);
+    transform-origin:50% 100%;pointer-events:none;animation:dockFlameSweep .92s cubic-bezier(.2,.65,.35,1) forwards
+  }
+  #customerMobileNav .cart-added-bubble{
+    position:absolute;z-index:12;left:50%;top:-33px;white-space:nowrap;padding:6px 11px;border-radius:999px;
+    background:#fff;color:#c2410c;border:1.5px solid #f2c14e;box-shadow:0 5px 14px rgba(80,45,10,.22);
+    font-size:12px;font-weight:900;line-height:1.1;opacity:0;pointer-events:none;
+    animation:cartAddedBubbleRise 1.15s cubic-bezier(.2,.68,.28,1) forwards
+  }
+}
+@keyframes dockFlameSweep{
+  0%{opacity:0;transform:translate3d(0,4px,0) scale(.45) rotate(-8deg)}
+  18%{opacity:1;transform:translate3d(-1px,-5px,0) scale(1) rotate(5deg)}
+  54%{opacity:.95;transform:translate3d(1px,-27px,0) scale(.88) rotate(-6deg)}
+  100%{opacity:0;transform:translate3d(var(--flame-drift,0px),-52px,0) scale(.3) rotate(8deg)}
+}
+
+/* Slightly smaller surrounding icons; a denser/brighter flame cluster around the cart. */
+@media(max-width:1040px){
+  #customerMobileNav .m-tab .ico{width:28px!important;height:28px!important}
+  #customerMobileNav .m-tab.active .ico{transform:scale(1.12)!important}
+  #customerMobileNav .m-tab[data-app-tab="home"].active .ico{transform:scale(1.14)!important}
+  #customerMobileNav .ico-cart-big{width:36px!important;height:36px!important}
+  #customerMobileNav .nav-fire-flame-cart{width:15px;height:34px;filter:drop-shadow(0 0 7px rgba(255,186,64,.95));background:linear-gradient(0deg,#fffde0 0%,#ffe16b 24%,#ff9b27 62%,rgba(249,115,22,0) 100%)}
+}
+
+/* Flames are cart-only and rise with a slower, relaxed timing. */
+@media(max-width:1040px){
+  #customerMobileNav.nav-fire-run{filter:none!important}
+  #customerMobileNav .nav-fire-flame-cart{animation-duration:1.7s!important}
+}
+
+/* Thin inner-cart flames: contained within the round orange orb, never across/outside the dock. */
+@media(max-width:1040px){
+  #customerMobileNav .cart-inner-flame{
+    position:absolute;z-index:3;bottom:7px;width:4px;max-height:14px;border-radius:70% 30% 65% 35%;
+    background:linear-gradient(0deg,#fff8c7 0%,#ffd45a 40%,#ff9a2b 84%);
+    filter:drop-shadow(0 0 2px rgba(255,205,95,.7));clip-path:polygon(50% 0,75% 45%,100% 70%,75% 100%,25% 100%,0 70%,30% 44%);
+    transform-origin:50% 100%;pointer-events:none;animation:cartInnerFlame 1.55s ease-in-out forwards
+  }
+  #customerMobileNav .ico-cart-big{position:relative;z-index:5}
+  #customerMobileNav .m-tab-cart-orb.cart-add-pop::before{
+    inset:5px!important;box-sizing:border-box!important;animation:cartOrbInnerRipple .62s ease-out forwards!important
+  }
+}
+@keyframes cartInnerFlame{
+  0%{opacity:0;transform:translateY(2px) scale(.58)}
+  25%{opacity:.92;transform:translateY(-1px) scale(1)}
+  72%{opacity:.78;transform:translateY(-5px) scale(.86)}
+  100%{opacity:0;transform:translateY(-7px) scale(.48)}
+}
+@keyframes cartOrbInnerRipple{
+  0%{opacity:.45;transform:scale(.9)}
+  100%{opacity:0;transform:scale(1.08)}
+}
+
+/* Make the cart itself visibly burn: bright, slim flames rise inside the circular basket face. */
+@media(max-width:1040px){
+  #customerMobileNav .cart-inner-flame{
+    z-index:6!important;bottom:10px!important;width:5px!important;max-height:22px!important;
+    background:linear-gradient(0deg,#fffde7 0%,#fff06a 24%,#ffb12e 62%,#f45b10 100%)!important;
+    filter:drop-shadow(0 0 4px rgba(255,196,70,.95))!important
+  }
+  #customerMobileNav .m-tab-cart-orb.cart-add-pop{animation-duration:.8s!important}
+}
+@keyframes cartInnerFlame{
+  0%{opacity:.12;transform:translateY(3px) scale(.7,.65)}
+  22%{opacity:1;transform:translateY(-1px) scale(1,1)}
+  51%{opacity:.82;transform:translateY(-4px) scale(.9,.88)}
+  76%{opacity:1;transform:translateY(-6px) scale(1,.94)}
+  100%{opacity:0;transform:translateY(-8px) scale(.55,.7)}
+}
+
+@media(max-width:1040px){#customerMobileNav .cart-inner-flame{width:6px!important;max-height:26px!important;bottom:9px!important}}
+
+@media(max-width:1040px){#customerMobileNav .cart-added-bubble{background:#15803d!important;color:#fff!important;border-color:#86efac!important;box-shadow:0 5px 14px rgba(21,128,61,.26)!important}}

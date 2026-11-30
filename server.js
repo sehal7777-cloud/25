@@ -5980,35 +5980,6 @@ app.get('/api/download/desktop-app', requireAdmin, (req, res) => {
 });
 
 // Route /admin -> admin.html
-
-// Feuerstein Marketing Studio – admin-only draft management. Campaign sending is intentionally gated.
-app.get('/api/admin/marketing/summary', requireAdmin, (_req, res) => {
-  try {
-    const drafts = dbMod.queryOne("SELECT COUNT(*) AS n FROM marketing_drafts");
-    const confirmed = dbMod.queryOne("SELECT COUNT(*) AS n FROM marketing_subscribers WHERE status = 'confirmed'");
-    const pending = dbMod.queryOne("SELECT COUNT(*) AS n FROM marketing_subscribers WHERE status = 'pending'");
-    res.json({ drafts: Number(drafts?.n || 0), confirmedSubscribers: Number(confirmed?.n || 0), pendingSubscribers: Number(pending?.n || 0) });
-  } catch (err) { res.status(500).json({ error: 'Marketing-Übersicht konnte nicht geladen werden.' }); }
-});
-app.get('/api/admin/marketing/drafts', requireAdmin, (_req, res) => {
-  try {
-    res.json({ drafts: dbMod.queryAll('SELECT id, name, subject, headline, body, status, created_at, updated_at FROM marketing_drafts ORDER BY id DESC LIMIT 100') });
-  } catch (err) { res.status(500).json({ error: 'Entwürfe konnten nicht geladen werden.' }); }
-});
-app.post('/api/admin/marketing/drafts', requireAdmin, (req, res) => {
-  try {
-    const name = String(req.body.name || '').trim().slice(0, 120);
-    const subject = String(req.body.subject || '').trim().slice(0, 180);
-    const headline = String(req.body.headline || '').trim().slice(0, 180);
-    const body = String(req.body.body || '').trim().slice(0, 12000);
-    if (!name || !subject || !body) return res.status(400).json({ error: 'Kampagnenname, Betreff und Nachricht sind erforderlich.' });
-    const now = new Date().toISOString();
-    const id = dbMod.run('INSERT INTO marketing_drafts (name, subject, headline, body, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [name, subject, headline, body, 'draft', now, now]);
-    dbMod.persist();
-    res.status(201).json({ id, status: 'draft' });
-  } catch (err) { res.status(500).json({ error: 'Entwurf konnte nicht gespeichert werden.' }); }
-});
-
 app.get('/admin', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });

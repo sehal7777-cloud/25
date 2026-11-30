@@ -3401,7 +3401,7 @@ async function loadAdminMenu() {
 }
 
 function switchMenuSubTab(subTab, preselectItemId = null) {
-  const next = ['discounts', 'offers', 'newsletter'].includes(subTab) ? subTab : 'catalog';
+  const next = ['discounts', 'offers'].includes(subTab) ? subTab : 'catalog';
   adminState.menuSubTab = next;
   const bar = document.getElementById('menuSubNavBar');
   if (bar) {
@@ -3412,63 +3412,11 @@ function switchMenuSubTab(subTab, preselectItemId = null) {
   const catPanel = document.getElementById('menuSubPanelCatalog');
   const discPanel = document.getElementById('menuSubPanelDiscounts');
   const offersPanel = document.getElementById('menuSubPanelOffers');
-  const newsletterPanel = document.getElementById('menuSubPanelNewsletter');
   if (catPanel) catPanel.style.display = next === 'catalog' ? 'block' : 'none';
   if (discPanel) discPanel.style.display = next === 'discounts' ? 'block' : 'none';
   if (offersPanel) offersPanel.style.display = next === 'offers' ? 'block' : 'none';
-  if (newsletterPanel) newsletterPanel.style.display = next === 'newsletter' ? 'block' : 'none';
   if (next === 'discounts') initDiscountWorkspace(preselectItemId);
   if (next === 'offers') loadAdminOffers();
-  if (next === 'newsletter') loadMarketingStudio();
-}
-
-
-let marketingView = 'campaign';
-function switchMarketingView(view) {
-  marketingView = view;
-  document.querySelectorAll('[data-mkt-view]').forEach((b) => b.classList.toggle('active', b.dataset.mktView === view));
-  document.querySelectorAll('.mkt-view').forEach((el) => { el.style.display = el.id === `mkt${view[0].toUpperCase()}${view.slice(1)}View` ? 'block' : 'none'; });
-  if (view === 'campaign') loadMarketingDrafts();
-  if (view === 'contacts') loadMarketingSummary();
-}
-function previewMarketingDraft() {
-  const headline = document.getElementById('mktHeadline')?.value || 'Dein Angebot kommt hier hin';
-  const body = document.getElementById('mktBody')?.value || 'Deine Nachricht erscheint hier.';
-  document.getElementById('mktPreviewHeadline').textContent = headline;
-  document.getElementById('mktPreviewBody').textContent = body;
-}
-async function loadMarketingStudio() { await loadMarketingDrafts(); await loadMarketingSummary(); }
-async function loadMarketingSummary() {
-  try {
-    const d = await apiFetch('/api/admin/marketing/summary');
-    const el = document.getElementById('mktSubscriberCount');
-    if (el) el.textContent = `${d.confirmedSubscribers || 0} bestätigte Newsletter-Abonnenten · ${d.pendingSubscribers || 0} unbestätigte Anmeldungen`;
-    const stats = document.getElementById('mktStats');
-    if (stats) stats.textContent = `${d.drafts || 0} gespeicherte Entwürfe`;
-  } catch (e) { const el=document.getElementById('mktSubscriberCount'); if(el) el.textContent=e.message; }
-}
-async function loadMarketingDrafts() {
-  const el = document.getElementById('mktDraftList'); if (!el) return;
-  try {
-    const d = await apiFetch('/api/admin/marketing/drafts');
-    if (!d.drafts?.length) { el.textContent = 'Noch keine Entwürfe gespeichert.'; return; }
-    el.innerHTML = d.drafts.map(x => `<div style="padding:10px 0;border-bottom:1px solid #eee"><strong>${escapeHtml(x.name)}</strong><div>${escapeHtml(x.subject)}</div><small>${escapeHtml(x.status)} · ${formatDateTimeDE(x.updated_at)}</small></div>`).join('');
-  } catch (e) { el.textContent = e.message; }
-}
-async function saveMarketingDraft() {
-  const payload = {
-    name: document.getElementById('mktName')?.value.trim(),
-    subject: document.getElementById('mktSubject')?.value.trim(),
-    headline: document.getElementById('mktHeadline')?.value.trim(),
-    body: document.getElementById('mktBody')?.value.trim(),
-  };
-  const msg = document.getElementById('mktMessage');
-  if (!payload.name || !payload.subject || !payload.body) { msg.textContent = 'Bitte Kampagnenname, Betreff und Nachricht ausfüllen.'; return; }
-  try {
-    await apiFetch('/api/admin/marketing/drafts', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-    msg.textContent = 'Entwurf sicher gespeichert. Versand bleibt bis zur Einrichtung von Double-Opt-in und Abmeldung deaktiviert.';
-    await loadMarketingDrafts(); await loadMarketingSummary();
-  } catch(e) { msg.textContent = e.message; }
 }
 
 async function loadAdminOffers() {
