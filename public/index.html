@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/images/feuerstein-logo.png" />
   <title>Pizzeria Feuerstein in Bremen – Online bestellen</title>
-  <link rel="stylesheet" href="/styles.css?v=20261127noncart-icons23px194" />
+  <link rel="stylesheet" href="/styles.css?v=20261127now-order-button-larger141" />
 </head>
 <body>
   <!-- CLEAN TOPBAR (Large Logo Left + Optional Admin Notice + Haus/Herz/Telefon + Mini Admin Login Logo) -->
@@ -335,6 +335,8 @@
       <div style="display: flex; gap: 16px; flex-wrap: wrap;">
         <button class="footer-link" onclick="openLegalModal('impressum')">Impressum</button>
         <button class="footer-link" onclick="openLegalModal('datenschutz')">Datenschutz</button>
+        <a href="/newsletter.html" class="footer-link">Newsletter</a>
+        <a href="/whatsapp.html" class="footer-link">WhatsApp-Angebote</a>
         <a href="/admin" class="footer-link">PC-App / Admin-Login</a>
       </div>
     </div>
@@ -925,6 +927,10 @@
                     <input id="regPhone" type="tel" placeholder="Telefonnummer" autocomplete="tel" inputmode="tel" />
                   </div>
                 </div>
+                <label style="display:flex;align-items:flex-start;gap:9px;margin:14px 0;font-size:13px;line-height:1.5"><input type="checkbox" id="regPrivacy" required style="margin-top:3px"><span>Ich habe die <a href="/datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a> zur Kenntnis genommen. *</span></label>
+                <label style="display:flex;align-items:flex-start;gap:9px;margin:14px 0;font-size:13px;line-height:1.5"><input type="checkbox" id="regNewsletter" style="margin-top:3px"><span>Ja, ich möchte freiwillig E-Mails mit Angeboten und Neuigkeiten von Pizzeria Feuerstein erhalten. Ich kann mich jederzeit über den Abmeldelink abmelden. Die Anmeldung wird per E-Mail bestätigt.</span></label>
+                <label style="display:flex;align-items:flex-start;gap:9px;margin:14px 0;font-size:13px;line-height:1.5"><input type="checkbox" id="regTracking" style="margin-top:3px"><span>Optional: Ich willige ein, dass die Öffnung und Klicks meiner Newsletter-E-Mails gemessen werden. Ich kann diese Einwilligung jederzeit über den Link in der E-Mail widerrufen. Ohne Auswahl erhalte ich den Newsletter ohne diese Messung.</span></label>
+                <label style="display:flex;align-items:flex-start;gap:9px;margin:14px 0;font-size:13px;line-height:1.5"><input type="checkbox" id="regWhatsapp" style="margin-top:3px"><span>Optional: Ich möchte Angebote und Neuigkeiten von Pizzeria Feuerstein über WhatsApp erhalten. Ich kann mich jederzeit mit STOP abmelden. Ich bestätige meine Anmeldung anschließend selbst per WhatsApp.</span></label>
                 <div id="custRegError" class="cust-error-msg" role="alert"></div>
                 <button type="submit" class="btn-primary cp-auth-submit" id="custRegSubmitBtn">Kostenlos registrieren</button>
               </form>
@@ -1072,7 +1078,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="/app.js?v=20261127noncart-icons23px194"></script>
+  <script src="/app.js?v=marketing-registration-wa4"></script>
 </body>
 </html>
 

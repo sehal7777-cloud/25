@@ -41,7 +41,7 @@ app.use(
     return cb(null, { origin: false });
   })
 );
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '1mb', verify: (req, _res, buf) => { if (req.path === '/api/marketing/resend-webhook' || req.path === '/api/whatsapp/webhook') req.rawBody = Buffer.from(buf); } }));
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -474,6 +474,9 @@ function calcPromisedTimeBerlin(minutesFromNow) {
 app.get('/api/menu', (_req, res) => {
   const menu = dbMod.getFullMenu(false);
   const settings = dbMod.getSettings(false);
+  // Kundenoberfläche zeigt nur tatsächlich verfügbare Zahlungsarten.
+  for (const method of ['paypal','stripe','apple_pay','google_pay','klarna','visa_mastercard']) settings[`pay_${method}_enabled`] = 'false';
+  settings.stripe_live_ready = 'false';
   const delivery_zones = dbMod.getDeliveryZones(false);
   const reviews_summary = dbMod.getReviewsSummary(50);
   const stamp_reward = resolveStampRewardConfig(settings, null);
@@ -635,6 +638,8 @@ const ONLINE_PAYMENT_METHODS = ['paypal', 'stripe', 'apple_pay', 'google_pay', '
 const ALLOWED_PAYMENT_METHODS = ['cash', 'card_door', ...ONLINE_PAYMENT_METHODS];
 
 function isPaymentMethodEnabled(method, settings) {
+  // Sicherheitsstufe: Onlinezahlungen bis zu echter, wiederanlauffester Integration gesperrt.
+  if (ONLINE_PAYMENT_METHODS.includes(method)) return false;
   const map = {
     cash: settings.pay_cash_enabled,
     card_door: settings.pay_card_door_enabled,
@@ -650,6 +655,7 @@ function isPaymentMethodEnabled(method, settings) {
 
 // Prepared Online Payment Endpoints (PayPal, Stripe, Apple Pay, Klarna Sofort, Visa/Mastercard)
 app.post('/api/payments/prepare', limitPaymentPrepare, (req, res) => {
+  return res.status(503).json({error:'Online-Zahlung ist vorübergehend deaktiviert. Bitte bar oder vor Ort mit Karte bezahlen.'});
   const { method, amount } = req.body || {};
   const settings = dbMod.getSettings(true);
   const numericAmount = Number(Number(amount || 0).toFixed(2));
@@ -803,6 +809,7 @@ function resolvePublicBaseUrl(req) {
 }
 
 app.post('/api/payments/stripe/checkout', limitPaymentPrepare, async (req, res) => {
+  return res.status(503).json({error:'Online-Zahlung ist vorübergehend deaktiviert. Bitte bar oder vor Ort mit Karte bezahlen.'});
   try {
     cleanupPendingStripeCheckouts();
     const settings = dbMod.getSettings(true);
@@ -1023,6 +1030,7 @@ app.post('/api/payments/stripe/checkout', limitPaymentPrepare, async (req, res) 
 });
 
 app.post('/api/payments/stripe/verify', limitPaymentPrepare, async (req, res) => {
+  return res.status(503).json({error:'Online-Zahlung ist vorübergehend deaktiviert. Bitte bar oder vor Ort mit Karte bezahlen.'});
   try {
     cleanupPendingStripeCheckouts();
     const sessionId = String((req.body && req.body.session_id) || '').trim();
@@ -1497,11 +1505,11 @@ app.post('/api/orders', limitOrderSubmit, (req, res) => {
           error: 'Der Zahlungsbetrag stimmt nicht mit der serverseitig berechneten Bestellsumme überein.',
         });
       }
-      issuedPaymentRefs.delete(paymentRef); // Einmalig einlösbar (kein Replay!)
       verifiedPaymentRef = paymentRef;
       paymentStatus = issued.configured ? 'paid_online' : 'paid_test';
     }
 
+    const fullOrder = dbMod.atomicPersist(() => {
     const nowIso = new Date().toISOString();
     const orderNumber = dbMod.generateOrderNumber();
     const receiptNums = dbMod.getNextReceiptNumbers(customerPhone);
@@ -1692,16 +1700,18 @@ app.post('/api/orders', limitOrderSubmit, (req, res) => {
       );
     }
 
-    dbMod.persist();
-
-    const fullOrder = dbMod.getOrderWithItems(dbMod.queryOne('SELECT * FROM orders WHERE id = ?', [orderId]));
-    broadcastAdmin('new_order', fullOrder);
-
-    // Automatische Benachrichtigung an Handynummer (SMS) + E-Mail (wenn angegeben) im Hintergrund
-    const fullSettings = dbMod.getSettings(true);
-    notifyMod.sendOrderNotifications(fullSettings, fullOrder, 'created').catch((err) => {
-      console.error('Notification error (created):', err.message);
+    return dbMod.getOrderWithItems(dbMod.queryOne('SELECT * FROM orders WHERE id = ?', [orderId]));
     });
+    if (verifiedPaymentRef) issuedPaymentRefs.delete(verifiedPaymentRef);
+
+    // Eine gespeicherte Bestellung darf durch Fehler in Zusatzdiensten nicht als fehlgeschlagen erscheinen.
+    try { broadcastAdmin('new_order', fullOrder); } catch (err) { console.error('Order broadcast error:', err.message); }
+    try {
+      const fullSettings = dbMod.getSettings(true);
+      notifyMod.sendOrderNotifications(fullSettings, fullOrder, 'created').catch((err) => {
+        console.error('Notification error (created):', err.message);
+      });
+    } catch (err) { console.error('Notification error (created):', err.message); }
 
     res.status(201).json({ order: fullOrder });
   } catch (err) {
@@ -2064,7 +2074,10 @@ function getCustomerOrdersAndStats(customerRow) {
   };
 }
 
-app.post('/api/customer/register', limitCustomerAuth, (req, res) => {
+const marketing = require('./marketing')(app, dbMod, requireAdmin, createRateLimiter);
+const whatsapp = require('./whatsapp')(app, dbMod, requireAdmin, createRateLimiter);
+
+app.post('/api/customer/register', limitCustomerAuth, async (req, res) => {
   try {
     const b = req.body || {};
     const firstName = String(b.first_name || '').trim();
@@ -2079,6 +2092,8 @@ app.post('/api/customer/register', limitCustomerAuth, (req, res) => {
     const floorBell = String(b.floor_bell || '').trim();
     const deliveryNotes = String(b.delivery_notes || '').trim();
 
+    if (b.privacy_ack !== true) return res.status(400).json({ error: 'Bitte bestätige, dass du die Datenschutzhinweise gelesen hast.' });
+    if (b.whatsapp_consent === true && !whatsapp.normalisePhone(phone)) return res.status(400).json({error:'Für WhatsApp bitte eine gültige Telefonnummer angeben.'});
     if (!firstName) {
       return res.status(400).json({ error: 'Bitte geben Sie Ihren Vornamen ein.' });
     }
@@ -2127,12 +2142,21 @@ app.post('/api/customer/register', limitCustomerAuth, (req, res) => {
         nowIso,
       ]
     );
+    dbMod.run("UPDATE customers SET privacy_ack_at=?, privacy_ack_version='registration-v1' WHERE id=?", [nowIso,customerId]);
     const token = createCustomerSession(customerId);
+    const whatsappSignup = b.whatsapp_consent === true ? whatsapp.subscribe(phone, 'registration') : null;
+    let newsletter = 'not_requested';
+    if (b.newsletter_consent === true) {
+      try { await marketing.subscribe(email, 'registration', b.tracking_consent === true); newsletter = 'confirmation_requested'; }
+      catch (err) { console.error('Newsletter registration error:', err.code || err.message); newsletter = 'failed'; }
+    }
     const custRow = dbMod.queryOne('SELECT * FROM customers WHERE id = ?', [customerId]);
     const stats = getCustomerOrdersAndStats(custRow);
     res.status(201).json({
       token,
       customer: serializeCustomer(custRow),
+      newsletter,
+      whatsapp: whatsappSignup,
       ...stats,
     });
   } catch (err) {
@@ -5980,6 +6004,7 @@ app.get('/api/download/desktop-app', requireAdmin, (req, res) => {
 });
 
 // Route /admin -> admin.html
+
 app.get('/admin', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
@@ -6002,6 +6027,8 @@ app.use((err, _req, res, _next) => {
 
 async function start() {
   await dbMod.initDatabase();
+  marketing.start();
+  whatsapp.start();
   app.listen(PORT, HOST, () => {
     console.log(`🔥 Pizzeria Feuerstein Server läuft auf http://${HOST}:${PORT}`);
     console.log(`🍕 Kunden-Website:     http://localhost:${PORT}/`);

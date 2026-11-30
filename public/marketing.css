@@ -1,0 +1,189 @@
+/* Feuerstein Marketing Studio · visual layer only */
+#tab-marketing { --mk-ink:#25222a; --mk-muted:#88828a; --mk-coral:#dd583e; --mk-line:#eee9e5; --mk-bg:#f7f6f3; color:var(--mk-ink); }
+#tab-marketing * { box-sizing:border-box; }
+#tab-marketing .mk-shell { max-width:1460px; margin:0 auto 48px; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+#tab-marketing button, #tab-marketing input, #tab-marketing textarea, #tab-marketing select { font:inherit; }
+#tab-marketing button { cursor:pointer; }
+#tab-marketing button:focus-visible,#tab-marketing a:focus-visible,#tab-marketing input:focus-visible,#tab-marketing select:focus-visible,#tab-marketing textarea:focus-visible { outline:3px solid #e88570; outline-offset:3px; }
+#tab-marketing .mk-hero { position:relative; overflow:hidden; min-height:220px; border-radius:22px; padding:34px 38px; display:flex; justify-content:space-between; align-items:center; gap:30px; color:white; background:linear-gradient(120deg,#26242b 0%,#30262b 48%,#6c342f 100%); box-shadow:0 14px 30px rgba(45,25,23,.11); }
+#tab-marketing .mk-hero-copy { position:relative; z-index:2; max-width:650px; }
+#tab-marketing .mk-hero-tag { display:inline-flex; align-items:center; gap:8px; color:#f5c5b8; font-size:10px; letter-spacing:.14em; font-weight:800; }
+#tab-marketing .mk-hero-tag span { height:7px;width:7px;background:#f18e70;border-radius:100%; }
+#tab-marketing .mk-hero h2 { color:#fff; font-size:clamp(27px,3vw,39px); letter-spacing:-1.4px; line-height:1.08; margin:13px 0 10px; font-weight:750; }
+#tab-marketing .mk-hero h2 em { color:#f7ab91; font-style:normal; }
+#tab-marketing .mk-hero p { max-width:485px; margin:0; color:#ddd3d1; line-height:1.6; font-size:13px; }
+#tab-marketing .mk-hero-actions { display:flex; align-items:center; gap:18px; margin-top:20px; }
+#tab-marketing .mk-hero-actions > span { font-size:11px; color:#d2c3c0; font-weight:600; }
+#tab-marketing .mk-hero-art { width:220px; height:174px; position:relative; flex:none; margin-right:5%; }
+#tab-marketing .mk-art-orbit { position:absolute; border:1px solid rgba(255,255,255,.15); border-radius:50%; inset:2px 26px; }
+#tab-marketing .mk-art-orbit-two { inset:21px 44px; border-color:rgba(255,210,190,.19); }
+#tab-marketing .mk-art-note { position:absolute; width:130px; left:45px; top:31px; transform:rotate(-8deg); filter:drop-shadow(0 15px 20px #190c0b45); }
+#tab-marketing .mk-art-note svg { width:100%; height:auto; }
+#tab-marketing .mk-art-spark { position:absolute; color:#f5a485; font-size:22px; }
+#tab-marketing .mk-art-spark-one { left:19px; top:37px; } #tab-marketing .mk-art-spark-two { right:13px; top:53px; color:#f8d5c3; }
+#tab-marketing .mk-art-chip { position:absolute; right:-15px; bottom:17px; padding:9px 11px; font-weight:800; letter-spacing:.08em; font-size:8px; color:#803e31; border-radius:8px; background:#fff6f0; transform:rotate(5deg); box-shadow:0 8px 18px #24130f30; }
+#tab-marketing .mk-art-chip b { color:#e65e45; margin-left:5px; }
+#tab-marketing .mk-kpi-heading { display:flex; justify-content:space-between; align-items:end; gap:15px; margin:29px 0 14px; }
+#tab-marketing .mk-kpi-heading h3 { margin:5px 0 0; font-size:19px; letter-spacing:-.45px; }
+#tab-marketing .mk-kpi-heading > span { font-size:11px; color:#a39ca1; }
+#tab-marketing .mk-kicker { color:#c65b0c; font-size:10px; letter-spacing:.13em; font-weight:800; }
+#tab-marketing .mk-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+#tab-marketing .mk-dashboard-metrics > div { min-width:0; display:flex; gap:13px; align-items:flex-start; padding:18px; border-radius:14px; border:1px solid var(--mk-line); background:white; box-shadow:0 3px 12px #30202206; }
+#tab-marketing .mk-metric-icon { flex:none; display:grid; place-items:center; width:39px; height:39px; border-radius:11px; font-size:20px; font-weight:700; }
+#tab-marketing .icon-peach { color:#ce5a42; background:#fff2e7; } #tab-marketing .icon-gold { color:#b8852f; background:#fbf3df; } #tab-marketing .icon-lilac { color:#df6c0e; background:#fff2e7; } #tab-marketing .icon-green { color:#438867; background:#e8f4ec; }
+#tab-marketing .mk-dashboard-metrics .mk-metric > div { min-width:0; display:flex; flex-direction:column; gap:4px; }
+#tab-marketing .mk-metrics span { color:#969096; font-size:9px; font-weight:800; letter-spacing:.09em; }
+#tab-marketing .mk-metrics strong { color:#28252d; font-size:24px; font-weight:750; letter-spacing:-.8px; line-height:1.2; overflow-wrap:anywhere; }
+#tab-marketing .mk-metrics small { color:#aaa3a7; font-size:11px; line-height:1.4; }
+#tab-marketing .mk-workspace { display:grid; grid-template-columns:205px minmax(0,1fr); gap:24px; align-items:start; margin-top:28px; }
+#tab-marketing .mk-nav { background:#fff; border:1px solid var(--mk-line); border-radius:16px; padding:15px 10px; display:flex; flex-direction:column; gap:4px; position:sticky; top:90px; }
+#tab-marketing .mk-nav-title { padding:8px 10px 13px; color:#aaa2a4; font-size:9px; font-weight:850; letter-spacing:.14em; }
+#tab-marketing .mk-nav-title span { color:#d46a18; }
+#tab-marketing .mk-nav button { display:flex; align-items:center; gap:10px; width:100%; padding:11px 10px; border:0; border-radius:9px; background:transparent; color:#77727a; text-align:left; font-size:12px; font-weight:650; white-space:nowrap; }
+#tab-marketing .mk-nav button:hover { background:#faf6f3; color:#c6503a; }
+#tab-marketing .mk-nav button.active { background:#fff2e7; color:#c2410c; font-weight:800; }
+#tab-marketing .mk-nav-icon { width:20px; text-align:center; font-size:17px; line-height:1; }
+#tab-marketing .mk-nav-arrow { margin-left:auto; font-size:18px; opacity:.45; }
+#tab-marketing .mk-nav-foot { display:flex; align-items:center; gap:9px; border-top:1px solid #f0ece9; margin:12px 5px 0; padding:15px 5px 2px; color:#ed6a12; }
+#tab-marketing .mk-nav-foot > span { display:grid;place-items:center;background:#fff3e9;border-radius:10px;width:32px;height:32px; }
+#tab-marketing .mk-nav-foot div { display:flex;flex-direction:column;gap:2px; }
+#tab-marketing .mk-nav-foot b { color:#5f5558;font-size:10px; } #tab-marketing .mk-nav-foot small { color:#aaa0a0;font-size:10px; }
+#tab-marketing .mk-content { min-width:0; }
+#tab-marketing .mk-page-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:2px 0 17px; }
+#tab-marketing .mk-page-heading h3 { font-size:25px; letter-spacing:-.8px; margin:5px 0; }
+#tab-marketing .mk-page-heading p,#tab-marketing .mk-card p { font-size:13px; line-height:1.6; color:var(--mk-muted); margin:5px 0 0; }
+#tab-marketing .mk-stack { display:flex; flex-direction:column; gap:14px; }
+#tab-marketing .mk-card { min-width:0; background:#fff; border:1px solid var(--mk-line); border-radius:16px; padding:25px; box-shadow:0 4px 20px #3f292306; }
+#tab-marketing .mk-card h3 { color:var(--mk-ink); font-size:18px; font-weight:750; letter-spacing:-.4px; margin:6px 0 3px; }
+#tab-marketing .mk-section-head { display:flex; justify-content:space-between; align-items:flex-start; gap:15px; margin-bottom:23px; }
+#tab-marketing .mk-section-symbol { flex:none; display:grid;place-items:center; width:39px;height:39px;border-radius:11px;background:#fff3e9;color:#d65c42;font-size:20px; }
+#tab-marketing .mk-step { display:inline-grid; place-items:center; width:27px;height:27px;margin-right:8px;background:#fff2e7;color:#d05d42;border-radius:8px;font-size:10px;font-weight:850;vertical-align:middle; }
+#tab-marketing .mk-pill { display:inline-flex; align-items:center; color:#b75943; background:#fff1eb; border:1px solid #f8e2d9; padding:7px 10px; border-radius:20px; font-size:9px; letter-spacing:.06em; font-weight:800; white-space:nowrap; }
+#tab-marketing .mk-pill.green,#tab-marketing .mk-pill-green { color:#38835f; background:#edf8f1; border-color:#d8efdf; }
+#tab-marketing .mk-primary,#tab-marketing .mk-secondary { display:inline-flex; align-items:center; justify-content:center; border-radius:9px; min-height:41px; padding:10px 15px; font-size:12px; font-weight:750; line-height:1.2; transition:background .15s,transform .15s; }
+#tab-marketing .mk-primary { background:#f97316; border:1px solid #f97316; color:white; box-shadow:0 5px 12px #d9563c22; }
+#tab-marketing .mk-primary:hover { background:#c2410c; transform:translateY(-1px); }
+#tab-marketing .mk-secondary { background:#fff; color:#62595e; border:1px solid #e9e3df; }
+#tab-marketing .mk-secondary:hover { background:#faf6f4; border-color:#decfc8; }
+#tab-marketing .mk-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }
+#tab-marketing .mk-fields label { display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:750;color:#524b50; }
+#tab-marketing .mk-fields label small { font-size:11px;font-weight:400;color:#a7a0a4; }
+#tab-marketing .mk-fields input,#tab-marketing .mk-fields textarea,#tab-marketing .mk-fields select,#tab-marketing .mk-search,#tab-marketing .mk-schedule input { display:block;width:100%; min-width:0;border:1px solid #e8e3df;border-radius:9px;padding:12px 13px;background:#fff;color:#2c272c;font-size:13px;outline:none; }
+#tab-marketing .mk-fields input:focus,#tab-marketing .mk-fields textarea:focus,#tab-marketing .mk-fields select:focus,#tab-marketing .mk-search:focus { border-color:#df856f; box-shadow:0 0 0 3px #e7785b17; }
+#tab-marketing .mk-fields textarea { resize:vertical; min-height:150px; line-height:1.6; }
+#tab-marketing .mk-fields input::placeholder,#tab-marketing .mk-fields textarea::placeholder { color:#bab3b4; }
+#tab-marketing .mk-actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-top:22px; }
+#tab-marketing .mk-feedback { min-height:0; color:#8c5c4f!important; }
+#tab-marketing .mk-upload-stack { display:flex;flex-direction:column;gap:10px; }
+#tab-marketing .mk-upload-block { display:flex; align-items:flex-start; gap:12px; padding:15px; border:1px dashed #e5d9d2; border-radius:11px; background:#fdfbf9; }
+#tab-marketing .mk-upload-icon { flex:none; display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#fff2e7;color:#ed6a12;font-size:19px; }
+#tab-marketing .mk-upload-pdf { background:#fff2e7;color:#d56a15; }
+#tab-marketing .mk-upload-copy { min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px; }
+#tab-marketing .mk-upload-copy label { font-size:12px;font-weight:750;color:#544b4e; }
+#tab-marketing .mk-upload-copy small,#tab-marketing .mk-upload-label { font-size:11px;color:#a59c9e; }
+#tab-marketing .mk-upload-copy input { max-width:100%;margin-top:7px;font-size:11px;color:#777; }
+#tab-marketing .mk-text-button { background:none;border:0;color:#b66c5a;font-size:11px;font-weight:700;padding:4px; }
+#tab-marketing .mk-button-fields { margin-top:20px; }
+#tab-marketing .mk-preview-stage { background:#f7f4f1; padding:25px; border-radius:12px; }
+#tab-marketing .mk-email { max-width:500px; margin:auto; border:1px solid #eee8e4;border-radius:10px;overflow:hidden;background:white;box-shadow:0 10px 28px #59433812; }
+#tab-marketing .mk-email-brand { display:flex;align-items:center;gap:10px;background:#f97316;color:#fff;padding:16px 22px;font-size:14px;font-weight:850;letter-spacing:.04em; }
+#tab-marketing .mk-brand-flame { font-size:25px; } #tab-marketing .mk-email-brand small { display:block;font-size:8px;letter-spacing:.22em;opacity:.8; }
+#tab-marketing .mk-email-body { padding:28px 25px 30px; }
+#tab-marketing .mk-email-body small { color:#d35b09;font-weight:800;font-size:9px;letter-spacing:.1em; }
+#tab-marketing .mk-email-body h3 { font-size:23px;margin:13px 0; }
+#tab-marketing .mk-email-body p { color:#787176;min-height:70px;white-space:pre-wrap; }
+#tab-marketing .mk-email-body a { display:inline-block;padding:12px 15px;margin-top:14px;background:#f97316;color:#fff;text-decoration:none;border-radius:7px;font-size:10px;font-weight:800; }
+#tab-marketing .mk-email-footer { background:#fbf9f7;border-top:1px solid #f0ebe7;padding:13px 25px;color:#a8a1a1;font-size:10px;line-height:1.7; }
+#tab-marketing .mk-schedule { display:flex; flex-direction:column;gap:7px;max-width:460px; padding:15px; margin-bottom:17px; background:#faf8f6;border:1px solid #f1ece8;border-radius:10px; }
+#tab-marketing .mk-schedule label { font-size:12px;font-weight:750;color:#5c5356; } #tab-marketing .mk-schedule label small,#tab-marketing .mk-schedule span { font-size:10px;color:#a69d9e;font-weight:400; }
+#tab-marketing .mk-row { display:flex;align-items:center;gap:13px;padding:16px 0;border-top:1px solid #f1edeb; }
+#tab-marketing .mk-row-icon { flex:none;display:grid;place-items:center;width:39px;height:39px;border-radius:10px;background:#fff3e9;color:#ed6a12;font-size:18px; }
+#tab-marketing .mk-row-main { flex:1;min-width:0;display:flex;flex-direction:column;gap:4px; }
+#tab-marketing .mk-row-main strong { font-size:13px;overflow-wrap:anywhere; } #tab-marketing .mk-row-main span,#tab-marketing .mk-row-main small { color:#999196;font-size:11px;line-height:1.5; }
+#tab-marketing .mk-row-actions { display:flex;flex-wrap:wrap;gap:5px; }
+#tab-marketing .mk-row-actions button { background:#fff;border:1px solid #eee6e2;border-radius:7px;padding:8px 10px;color:#6c6062;font-size:10px;font-weight:700; }
+#tab-marketing .mk-row-actions button:hover { background:#fff4e9;color:#c2410c; }
+#tab-marketing .mk-empty { display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:32px;color:#baa9a2; }
+#tab-marketing .mk-empty b { color:#61595b;font-size:13px; } #tab-marketing .mk-empty span { color:#aaa1a1;font-size:12px; }
+#tab-marketing .mk-search { margin:0 0 18px; }
+#tab-marketing .mk-templates { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px; }
+#tab-marketing .mk-templates button,#tab-marketing .mk-templates > div { min-width:0;text-align:left;background:#fdfaf8;border:1px solid #f0eae6;border-radius:11px;padding:18px;display:flex;flex-direction:column;gap:9px; }
+#tab-marketing .mk-templates button:hover { background:#fff4e9;border-color:#e8c9bb; }
+#tab-marketing .mk-templates b { color:#4e4448;font-size:13px; } #tab-marketing .mk-templates span,#tab-marketing .mk-templates p { color:#999091;font-size:11px;line-height:1.55; } #tab-marketing .mk-templates em { color:#c65b0c;font-size:11px;font-weight:700;font-style:normal;margin-top:5px; }
+#tab-marketing .mk-note { display:block;margin:18px 0 0!important;padding:14px 16px;border:1px solid #f3e7d9;border-radius:10px;background:#fff9f1;color:#907e71!important;font-size:11px!important;line-height:1.6!important; }
+#tab-marketing .mk-inline-card { display:flex;justify-content:space-between;align-items:center;gap:20px; }
+#tab-marketing .mk-button-link { text-decoration:none;white-space:nowrap; }
+#tab-marketing .mk-checkbox { display:flex;align-items:center;gap:10px;padding:14px;background:#faf8f6;border-radius:10px;color:#544e50;font-size:13px;font-weight:700; }
+#tab-marketing .mk-checkbox input { accent-color:#f97316;width:16px;height:16px; }
+#tab-marketing .mk-config { display:flex;flex-wrap:wrap;gap:7px;margin:16px 0; } #tab-marketing .mk-config span { padding:8px;border-radius:8px;background:#f6f5f2;color:#68616a;font-size:11px; }
+#tab-marketing .mk-wa-metrics,#tab-marketing .mk-stats-metrics { margin-top:18px; }
+#tab-marketing .mk-wa-metrics > div,#tab-marketing .mk-stats-metrics > div { min-width:0;display:flex;flex-direction:column;gap:7px;padding:16px;background:#faf9f7;border:1px solid #f1ede9;border-radius:10px; }
+#tab-marketing .mk-wa-metrics strong,#tab-marketing .mk-stats-metrics strong { font-size:20px; }
+#tab-marketing .mk-whatsapp-icon { background:#ecf8ef;color:#298658; } #tab-marketing .mk-whatsapp-button { background:#278d61;border-color:#278d61;box-shadow:0 5px 12px #278d6122; } #tab-marketing .mk-whatsapp-button:hover { background:#1e7751; }
+#tab-marketing .mk-chart { display:flex;flex-direction:column;gap:16px;margin:6px 0 22px; }
+#tab-marketing .mk-chart-row { display:grid;grid-template-columns:125px minmax(0,1fr) 38px;align-items:center;gap:12px;font-size:12px;color:#716a6d; }
+#tab-marketing .mk-chart-track { overflow:hidden;height:9px;background:#f3efed;border-radius:20px; }
+#tab-marketing .mk-chart-fill { display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#e77a5d,#d7523d); }
+#tab-marketing .mk-chart-row:nth-child(2) .mk-chart-fill { background:#68aa83; } #tab-marketing .mk-chart-row:nth-child(3) .mk-chart-fill { background:#b191cd; } #tab-marketing .mk-chart-row:nth-child(4) .mk-chart-fill { background:#edb35e; }
+#tab-marketing .mk-chart-row b { text-align:right;font-size:12px;color:#544c50; }
+@media(max-width:1100px){#tab-marketing .mk-dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}#tab-marketing .mk-templates{grid-template-columns:repeat(2,minmax(0,1fr));}#tab-marketing .mk-hero-art{margin-right:0;}}
+@media(max-width:760px){#tab-marketing .mk-shell{margin-bottom:25px;}#tab-marketing .mk-hero{padding:26px;min-height:0;}#tab-marketing .mk-hero-art{width:130px;height:130px;}#tab-marketing .mk-art-orbit{inset:5px;}#tab-marketing .mk-art-orbit-two{inset:22px;}#tab-marketing .mk-art-note{width:93px;left:20px;top:28px;}#tab-marketing .mk-art-chip{right:-7px;bottom:8px;font-size:7px;}#tab-marketing .mk-art-spark{display:none;}#tab-marketing .mk-workspace{grid-template-columns:1fr;gap:16px;margin-top:18px;}#tab-marketing .mk-nav{position:static;display:flex;flex-direction:row;overflow-x:auto;padding:7px;gap:3px;scrollbar-width:thin;}#tab-marketing .mk-nav button{width:auto;flex:none;padding:10px;font-size:11px;}#tab-marketing .mk-nav-title,#tab-marketing .mk-nav-arrow,#tab-marketing .mk-nav-foot{display:none;}#tab-marketing .mk-nav-icon{width:16px;}#tab-marketing .mk-page-heading h3{font-size:22px;}#tab-marketing .mk-wa-metrics,#tab-marketing .mk-stats-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:480px){#tab-marketing .mk-hero{padding:23px;}#tab-marketing .mk-hero h2{font-size:27px;}#tab-marketing .mk-hero-art{display:none;}#tab-marketing .mk-hero-actions{align-items:flex-start;flex-direction:column;gap:12px;}#tab-marketing .mk-kpi-heading>span{display:none;}#tab-marketing .mk-dashboard-metrics>div{padding:12px;gap:9px;}#tab-marketing .mk-metric-icon{width:32px;height:32px;font-size:16px;}#tab-marketing .mk-metrics strong{font-size:20px;}#tab-marketing .mk-metrics span{font-size:8px;}#tab-marketing .mk-card{padding:18px;}#tab-marketing .mk-section-head,#tab-marketing .mk-page-heading,#tab-marketing .mk-inline-card{align-items:flex-start;flex-wrap:wrap;}#tab-marketing .mk-templates{grid-template-columns:1fr;}#tab-marketing .mk-row{flex-wrap:wrap;}#tab-marketing .mk-row-actions{width:100%;justify-content:flex-start;}#tab-marketing .mk-chart-row{grid-template-columns:90px minmax(0,1fr) 30px;gap:8px;font-size:11px;}#tab-marketing .mk-preview-stage{padding:12px;}}
+
+/* Original Feuerstein identity: white, house orange and unchanged logo. */
+#tab-marketing .mk-hero{background:linear-gradient(115deg,#fff 0%,#fffaf4 68%,#fff0dd 100%);color:#303036;border:1px solid #f5e3d2;box-shadow:0 10px 30px #a85b1610}
+#tab-marketing .mk-hero-tag{color:#bc580c} #tab-marketing .mk-hero-tag span{background:#f97316}
+#tab-marketing .mk-hero h2{color:#25262c} #tab-marketing .mk-hero h2 em{color:#ea580c}
+#tab-marketing .mk-hero p{color:#726c68}
+#tab-marketing .mk-hero-art{display:flex;align-items:center;justify-content:center;width:255px;height:190px;margin-right:2%;}
+#tab-marketing .mk-logo-card{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;width:230px;min-height:160px;padding:18px;background:#fff;border:1px solid #f6e2cf;border-radius:20px;box-shadow:0 12px 28px #e8873017;transform:rotate(2deg)}
+#tab-marketing .mk-logo-card img{display:block;width:155px;max-width:100%;height:auto}
+#tab-marketing .mk-logo-card span{font-size:9px;letter-spacing:.09em;font-weight:800;color:#b46a35}
+#tab-marketing .mk-channel-pills{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#tab-marketing .mk-channel{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border-radius:8px;font-size:11px;font-weight:750}
+#tab-marketing .mk-channel svg{width:16px;height:16px}
+#tab-marketing .mk-channel.mk-mail{background:#edf4ff;color:#1a63ba} #tab-marketing .mk-channel.mk-wa{background:#eaf9ef;color:#168642}
+#tab-marketing .mk-nav-icon svg{width:17px;height:17px;vertical-align:middle} #tab-marketing .mk-nav .mk-mail-icon{color:#1a73c8} #tab-marketing .mk-nav .mk-wa-icon{color:#25a95b}
+#tab-marketing .mk-whatsapp-icon svg{width:23px;height:23px} #tab-marketing .mk-whatsapp-icon{background:#e7faed;color:#16a34a}
+#tab-marketing .mk-whatsapp-button{background:#128c4b;border-color:#128c4b;box-shadow:0 5px 12px #128c4b22} #tab-marketing .mk-whatsapp-button:hover{background:#0b723b}
+#tab-marketing .mk-email-brand{background:#fff;border-bottom:3px solid #f97316;color:#d15a09;padding:15px 25px;justify-content:space-between}
+#tab-marketing .mk-email-brand img{display:block;width:100px;height:auto} #tab-marketing .mk-email-brand span{font-size:9px;letter-spacing:.12em;color:#a29a94;font-weight:800}
+#tab-marketing .mk-email-body a{background:#f97316} #tab-marketing .mk-chart-fill{background:linear-gradient(90deg,#ff9f4a,#f97316)}
+@media(max-width:760px){#tab-marketing .mk-hero-art{width:160px;height:auto;margin:0} #tab-marketing .mk-logo-card{width:160px;min-height:125px;padding:14px} #tab-marketing .mk-logo-card img{width:110px} #tab-marketing .mk-logo-card span{font-size:7px}}
+@media(max-width:480px){#tab-marketing .mk-hero{gap:10px} #tab-marketing .mk-hero-art{display:flex;width:88px;align-self:flex-start} #tab-marketing .mk-logo-card{width:88px;min-height:0;padding:9px;border-radius:12px} #tab-marketing .mk-logo-card img{width:70px} #tab-marketing .mk-logo-card span{display:none} #tab-marketing .mk-hero h2{font-size:24px;letter-spacing:-.8px} #tab-marketing .mk-hero-copy{min-width:0} #tab-marketing .mk-hero-actions{gap:12px}}
+
+
+/* Vertraute Navigation, nur etwas breiter – Weiß und Feuerstein-Orange. */
+#tab-marketing .mk-workspace {grid-template-columns:235px minmax(0,1fr)}
+#tab-marketing .mk-nav {background:#fff;border-color:#f2e8dd}
+#tab-marketing .mk-nav button {min-height:44px;border:1px solid transparent}
+#tab-marketing .mk-nav button:hover {background:#fff8f1;border-color:#ffe0c2;color:#c2410c}
+#tab-marketing .mk-nav button.active {background:#fff2e7;border-color:#ffd2aa;color:#c2410c}
+@media(max-width:760px){#tab-marketing .mk-workspace{grid-template-columns:1fr}#tab-marketing .mk-nav button{min-height:44px;padding:10px 15px}}
+/* Die Marketing-Schaltflächen orientieren sich am orangefarbenen Testbestellung-Button. */
+#tab-marketing .mk-nav {gap:7px}
+#tab-marketing .mk-nav button,
+#tab-marketing .mk-nav button:hover,
+#tab-marketing .mk-nav button.active {
+  background:linear-gradient(135deg,#f97316 0%,#ea580c 100%);
+  border:1px solid transparent;
+  border-radius:9px;
+  color:#fff;
+  box-shadow:0 4px 10px rgba(234,88,12,.16);
+}
+#tab-marketing .mk-nav button:hover {background:linear-gradient(135deg,#ea690d,#d84c08);box-shadow:0 5px 14px rgba(234,88,12,.25)}
+#tab-marketing .mk-nav button.active {outline:2px solid #c2410c;outline-offset:2px;font-weight:800}
+#tab-marketing .mk-nav button.active .mk-nav-arrow {opacity:1}
+#tab-marketing .mk-nav-icon {display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:7px;background:rgba(255,255,255,.2);color:#fff}
+#tab-marketing .mk-nav .mk-mail-icon,#tab-marketing .mk-nav .mk-wa-icon {background:#fff}
+#tab-marketing .mk-nav .mk-mail-icon{color:#1a73c8} #tab-marketing .mk-nav .mk-wa-icon{color:#16a34a}
+#tab-marketing .mk-nav-arrow{color:#fff;opacity:.8}
+@media(max-width:760px){#tab-marketing .mk-nav{gap:7px}#tab-marketing .mk-nav button{margin:3px 0}#tab-marketing .mk-nav-icon{width:26px;height:26px}}
+
+/* Ruhige Schaltflächen ohne Symbole. */
+#tab-marketing .mk-nav button {justify-content:flex-start;padding-left:17px;letter-spacing:.005em}
+@media(max-width:760px){#tab-marketing .mk-nav button{padding:10px 18px}}
+
+#tab-marketing .mk-contact-pages{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;color:#716a6d;font-size:12px}
+#tab-marketing .mk-contact-pages>div{display:flex;gap:8px}
+#tab-marketing .mk-contact-pages button:disabled{opacity:.45;cursor:not-allowed}

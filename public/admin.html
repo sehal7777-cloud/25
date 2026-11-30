@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="/images/feuerstein-logo.png" />
   <title>Pizzeria Feuerstein – Cockpit &amp; Kasse</title>
   <link rel="stylesheet" href="/admin.css?v=20261126extra-size-prices90" />
+  <link rel="stylesheet" href="/marketing.css?v=kontakte-11" />
 </head>
 <body>
   <!-- LOGIN SCREEN -->
@@ -23,7 +24,7 @@
       <div id="loginStepPassword">
         <div class="form-field" style="text-align:left;margin-bottom:14px;">
           <label for="loginPassword">Admin-Passwort</label>
-          <input id="loginPassword" type="password" value="feuerstein2026" required autocomplete="current-password" />
+          <input id="loginPassword" type="password" required autocomplete="current-password" />
         </div>
       </div>
 
@@ -100,6 +101,15 @@
               <svg viewBox="0 0 24 24"><rect x="4" y="13" width="3.5" height="7" rx="1"/><rect x="10.25" y="9" width="3.5" height="11" rx="1"/><rect x="16.5" y="4" width="3.5" height="16" rx="1"/></svg>
             </span>
             Auswertung
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="marketing" onclick="switchTab('marketing')">
+          <span class="nav-item-left">
+            <span class="nav-ico-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            </span>
+            Newsletter &amp; Marketing
           </span>
         </button>
 
@@ -553,6 +563,7 @@
             <div class="card">
               <div class="card-header">
                 <h3>Zahlungsarten &amp; Online-Payment</h3>
+                <p role="alert" style="color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px;margin:12px 0"><strong>Sicherheitsstufe:</strong> Online-Zahlungen sind bis zur vollständigen und getesteten Anbindung gesperrt – unabhängig von den Schaltern unten. Bar und Karte vor Ort bleiben verfügbar. Stripe und PayPal sind noch nicht live-fähig.</p>
                 <button type="submit" class="btn btn-primary btn-sm">Zahlungsarten speichern</button>
               </div>
               <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;">
@@ -900,6 +911,70 @@
             <div class="card offer-admin-list-card">
               <h3>Gespeicherte Angebote</h3>
               <div id="adminOffersList">Angebote werden geladen …</div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Eigener Hauptbereich: Newsletter & Marketing -->
+        <section class="tab-panel" id="tab-marketing">
+          <div class="mk-shell" id="marketingStudio">
+            <div class="mk-hero">
+              <div class="mk-hero-copy"><span class="mk-hero-tag"><span></span> DEIN FEUERSTEIN MARKETING STUDIO</span><h2>Gute Nachrichten.<br><em>Gute Gäste.</em></h2><p>Erreiche deine Gäste mit E-Mail und WhatsApp – persönlich, übersichtlich und ganz im Feuerstein-Stil.</p><div class="mk-hero-actions"><button class="mk-primary mk-hero-button" type="button" onclick="mktNew()">＋ &nbsp; Kampagne erstellen</button><div class="mk-channel-pills"><span class="mk-channel mk-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg> E-Mail</span><span class="mk-channel mk-wa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.57 2 2.12 6.43 2.12 11.88c0 1.74.46 3.43 1.32 4.93L2 22l5.34-1.39a9.9 9.9 0 0 0 4.7 1.2h.01c5.46 0 9.91-4.44 9.91-9.89A9.9 9.9 0 0 0 12.04 2Zm0 18.14a8.22 8.22 0 0 1-4.18-1.14l-.3-.18-3.17.83.85-3.08-.2-.32a8.16 8.16 0 0 1-1.25-4.37c0-4.53 3.7-8.22 8.25-8.22 2.2 0 4.27.86 5.83 2.41a8.18 8.18 0 0 1 2.42 5.82c0 4.55-3.7 8.25-8.25 8.25Zm4.53-6.18c-.25-.12-1.47-.72-1.7-.8-.22-.08-.39-.12-.55.12-.16.25-.64.8-.79.97-.14.17-.29.19-.53.06-.25-.12-1.05-.38-2-1.22-.73-.65-1.22-1.45-1.36-1.7-.15-.24-.02-.38.1-.5l.37-.43c.12-.14.16-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.55-1.32-.76-1.81-.2-.48-.4-.42-.55-.43h-.47c-.17 0-.43.06-.65.31s-.86.84-.86 2.04c0 1.2.88 2.37 1 2.54.12.16 1.72 2.62 4.17 3.67.58.25 1.03.4 1.38.5.58.19 1.1.16 1.52.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.08.15-1.19-.06-.1-.23-.16-.47-.28Z"/></svg> WhatsApp</span></div></div></div>
+              <div class="mk-hero-art"><div class="mk-logo-card"><img src="/images/feuerstein-logo.png" alt="Original-Logo Pizzeria Feuerstein"><span>MIT LIEBE FÜR DEINE GÄSTE</span></div></div>
+            </div>
+            <div class="mk-kpi-heading"><div><span class="mk-kicker">DEIN ÜBERBLICK</span><h3>Alles auf einen Blick</h3></div><span>Aktuelle Werte aus deinem Studio</span></div>
+            <div class="mk-metrics mk-dashboard-metrics">
+              <div class="mk-metric"><span class="mk-metric-icon icon-peach">♙</span><div><span>BESTÄTIGTE KONTAKTE</span><strong id="mkConfirmed">—</strong><small>Für Newsletter angemeldet</small></div></div>
+              <div class="mk-metric"><span class="mk-metric-icon icon-gold">◷</span><div><span>AUSSTEHEND</span><strong id="mkPending">—</strong><small>Warten auf Bestätigung</small></div></div>
+              <div class="mk-metric"><span class="mk-metric-icon icon-lilac">✉</span><div><span>KAMPAGNEN</span><strong id="mkCampaigns">—</strong><small>Entwürfe &amp; Sendungen</small></div></div>
+              <div class="mk-metric"><span class="mk-metric-icon icon-green">↗</span><div><span>RESEND-VERSAND</span><strong id="mkSmtp">—</strong><small>Server-Konfiguration</small></div></div>
+            </div>
+            <div class="mk-workspace">
+              <nav class="mk-nav" aria-label="Marketing-Bereiche"><div class="mk-nav-title">MARKETING <span>STUDIO</span></div>
+                <button type="button" class="active" data-mkt-view="campaign" onclick="switchMarketingView('campaign')"><span>Kampagnen</span></button>
+                <button type="button" data-mkt-view="whatsapp" onclick="switchMarketingView('whatsapp')"><span>WhatsApp</span></button>
+                <button type="button" data-mkt-view="contacts" onclick="switchMarketingView('contacts')"><span>Kontakte</span></button>
+                <button type="button" data-mkt-view="templates" onclick="switchMarketingView('templates')"><span>Vorlagen</span></button>
+                <button type="button" data-mkt-view="automation" onclick="switchMarketingView('automation')"><span>Automationen</span></button>
+                <button type="button" data-mkt-view="analytics" onclick="switchMarketingView('analytics')"><span>Statistiken</span></button>
+                <button type="button" data-mkt-view="forms" onclick="switchMarketingView('forms')"><span>Anmeldeformular</span></button>
+                <button type="button" data-mkt-view="settings" onclick="switchMarketingView('settings')"><span>Versand</span></button>
+                <div class="mk-nav-foot"><div><b>Mit Liebe gemacht</b><small>Für deine Gäste.</small></div></div>
+              </nav>
+              <div class="mk-content">
+                <div id="mktCampaignView" class="mkt-view">
+                  <div class="mk-page-heading"><div><span class="mk-kicker">E-MAIL MARKETING</span><h3>Kampagnen</h3><p>Von der ersten Idee bis in die Postfächer deiner Gäste.</p></div><span class="mk-pill" id="mkEditBadge">NEUER ENTWURF</span></div>
+                  <div class="mk-stack">
+                    <div class="mk-card mk-editor">
+                      <div class="mk-section-head"><div><span class="mk-step">01</span><span class="mk-kicker">NACHRICHT ERSTELLEN</span><h3>Deine Kampagne</h3><p>Beginne mit den wichtigsten Informationen.</p></div><span class="mk-section-symbol">✎</span></div>
+                      <div class="mk-fields"><label>Interner Kampagnenname <small>Nur für dich sichtbar</small><input id="mktName" maxlength="120" placeholder="z. B. Wochenangebot"></label><label>Betreffzeile <small>Das sehen deine Gäste im Postfach</small><input id="mktSubject" maxlength="180" placeholder="Diese Woche wird es köstlich"></label><label>Überschrift<input id="mktHeadline" maxlength="180" placeholder="Ein Angebot für dich"></label><label>Deine Nachricht<textarea id="mktBody" rows="8" maxlength="12000" placeholder="Schreibe hier deine Nachricht …"></textarea></label></div>
+                    </div>
+                    <div class="mk-card"><div class="mk-section-head"><div><span class="mk-step">02</span><span class="mk-kicker">GESTALTUNG</span><h3>Bild, PDF &amp; Button</h3><p>Ergänze deine Nachricht mit passenden Inhalten.</p></div><span class="mk-section-symbol">▧</span></div>
+                      <div class="mk-upload-stack"><div class="mk-upload-block"><div class="mk-upload-icon">▧</div><div class="mk-upload-copy"><label for="mkImageInput">Kampagnenbild</label><small>JPG, PNG, GIF oder WebP</small><span id="mkImageLabel" class="mk-upload-label">Kein Bild hochgeladen</span><input id="mkImageInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp" onchange="mktUploadImage(this)"></div><button type="button" class="mk-text-button" onclick="mktRemoveImage()">Entfernen</button></div>
+                      <div class="mk-upload-block"><div class="mk-upload-icon mk-upload-pdf">▤</div><div class="mk-upload-copy"><label for="mkPdfInput">PDF-Anhang</label><small>Optional · maximal 5 MB</small><span id="mkPdfLabel" class="mk-upload-label">Kein PDF angehängt</span><input id="mkPdfInput" type="file" accept="application/pdf,.pdf" onchange="mktUploadPdf(this)"></div><button type="button" class="mk-text-button" onclick="mktRemovePdf()">Entfernen</button></div></div>
+                      <div class="mk-fields mk-button-fields"><label>Button-Text<input id="mktButtonText" maxlength="60" placeholder="Jetzt entdecken"></label><label>Button-Link <small>Nur HTTPS-Adressen</small><input id="mktButtonUrl" type="url" placeholder="https://deine-domain.de/"></label></div>
+                      <div class="mk-actions"><button class="mk-primary" type="button" onclick="saveMarketingDraft()">Entwurf speichern &nbsp; →</button><button class="mk-secondary" type="button" onclick="mktNew()">Zurücksetzen</button></div><p class="mk-feedback" id="mktMessage" role="status"></p>
+                    </div>
+                    <div class="mk-card mk-preview-card"><div class="mk-section-head"><div><span class="mk-step">03</span><span class="mk-kicker">LIVE-VORSCHAU</span><h3>Ein Blick in dein Postfach</h3><p>So könnte deine Nachricht bei deinen Gästen ankommen.</p></div><span class="mk-pill">VORSCHAU</span></div><div class="mk-preview-stage"><div class="mk-email"><div class="mk-email-brand"><img src="/images/feuerstein-logo.png" alt="Pizzeria Feuerstein"><span>NEWSLETTER</span></div><img id="mkPreviewImage" alt="" style="display:none;width:100%;height:auto"><div class="mk-email-body"><h3 id="mktPreviewHeadline">Dein Angebot kommt hier hin</h3><p id="mktPreviewBody">Deine Nachricht erscheint hier.</p><a id="mkPreviewButton" href="/" target="_blank" rel="noopener">JETZT ENTDECKEN →</a></div><div class="mk-email-footer">Pizzeria Feuerstein · Newsletter<br>Abmeldung in jeder E-Mail</div></div></div></div>
+                    <div class="mk-card mk-list"><div class="mk-section-head"><div><span class="mk-step">04</span><span class="mk-kicker">DEINE ÜBERSICHT</span><h3>Gespeicherte Kampagnen</h3><p>Teste, plane und versende deine gespeicherten Entwürfe.</p></div><button type="button" class="mk-secondary" onclick="loadMarketingDrafts();loadMarketingSummary()">↻ &nbsp; Aktualisieren</button></div><p class="mk-note">Wichtig: Der Versand ist in diesem Entwicklungsstand auf höchstens 500 bestätigte Kontakte pro Kampagne begrenzt. Für größere Listen wird noch eine skalierbare Versandlösung benötigt.</p><div class="mk-schedule"><label for="mkSchedule">Versandzeit <small>Optional · lokale Zeitzone</small></label><input id="mkSchedule" type="datetime-local"><span>Leer lassen für sofortigen Versand.</span></div><div id="mktDraftList">Wird geladen …</div></div>
+                  </div>
+                </div>
+                <div id="mktWhatsappView" class="mkt-view" style="display:none">
+                  <div class="mk-page-heading"><div><span class="mk-kicker">WHATSAPP BUSINESS</span><h3>Persönlich in Kontakt.</h3><p>Deine WhatsApp-Kampagnen an einem Ort.</p></div><span class="mk-pill mk-pill-green">WHATSAPP</span></div>
+                  <div class="mk-stack"><div class="mk-card"><div class="mk-section-head"><div><span class="mk-kicker">DEINE COMMUNITY</span><h3>WhatsApp im Überblick</h3><p>Nur Kontakte mit Einwilligung und bestätigtem START erhalten Nachrichten.</p></div><span class="mk-section-symbol mk-whatsapp-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.57 2 2.12 6.43 2.12 11.88c0 1.74.46 3.43 1.32 4.93L2 22l5.34-1.39a9.9 9.9 0 0 0 4.7 1.2h.01c5.46 0 9.91-4.44 9.91-9.89A9.9 9.9 0 0 0 12.04 2Zm0 18.14a8.22 8.22 0 0 1-4.18-1.14l-.3-.18-3.17.83.85-3.08-.2-.32a8.16 8.16 0 0 1-1.25-4.37c0-4.53 3.7-8.22 8.25-8.22 2.2 0 4.27.86 5.83 2.41a8.18 8.18 0 0 1 2.42 5.82c0 4.55-3.7 8.25-8.25 8.25Zm4.53-6.18c-.25-.12-1.47-.72-1.7-.8-.22-.08-.39-.12-.55.12-.16.25-.64.8-.79.97-.14.17-.29.19-.53.06-.25-.12-1.05-.38-2-1.22-.73-.65-1.22-1.45-1.36-1.7-.15-.24-.02-.38.1-.5l.37-.43c.12-.14.16-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.55-1.32-.76-1.81-.2-.48-.4-.42-.55-.43h-.47c-.17 0-.43.06-.65.31s-.86.84-.86 2.04c0 1.2.88 2.37 1 2.54.12.16 1.72 2.62 4.17 3.67.58.25 1.03.4 1.38.5.58.19 1.1.16 1.52.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.08.15-1.19-.06-.1-.23-.16-.47-.28Z"/></svg></span></div><div class="mk-metrics mk-wa-metrics" id="waSummary"></div><p class="mk-note">WhatsApp benötigt einen eingerichteten Meta-Business-Account, eine Geschäftsnummer und genehmigte Vorlagen. In dieser Version maximal 500 Kontakte pro Kampagne.</p></div>
+                  <div class="mk-card"><div class="mk-section-head"><div><span class="mk-step">01</span><span class="mk-kicker">KAMPAGNE VERSENDEN</span><h3>Neue WhatsApp-Kampagne</h3><p>Wähle eine von Meta genehmigte Vorlage.</p></div></div><div class="mk-fields"><label>Kampagnenname<input id="waCampaignName" maxlength="120" placeholder="z. B. Pizza-Wochenangebot"></label><label>Genehmigte Vorlage<select id="waTemplateSelect"><option value="">Zuerst Vorlagen laden</option></select></label></div><div class="mk-actions"><button class="mk-primary mk-whatsapp-button" type="button" onclick="waSend()">Kampagne versenden &nbsp; →</button><button class="mk-secondary" type="button" onclick="waLoadTemplates()">Vorlagen laden</button><button class="mk-secondary" type="button" onclick="waRefresh()">↻ Aktualisieren</button></div><p id="waMessage" role="status"></p><p class="mk-note">Unterstützt werden genehmigte Marketing-Textvorlagen ohne Platzhalter und mit STOP im Text. Nachrichten können Kosten verursachen.</p></div>
+                  <div class="mk-card"><span class="mk-kicker">VERLAUF</span><h3>Deine WhatsApp-Kampagnen</h3><p>Hier findest du die erfassten Versandstände.</p><div id="waCampaignList"></div></div>
+                  <div class="mk-card"><span class="mk-kicker">IDEEN FÜR DICH</span><h3>12 WhatsApp-Textideen</h3><p>Diese Ideen müssen zuerst bei Meta angelegt und genehmigt werden.</p><div class="mk-templates" id="waIdeas"></div></div>
+                  <div class="mk-card mk-inline-card"><div><span class="mk-kicker">ANMELDUNG</span><h3>Neue Kontakte gewinnen</h3><p>Teile dein öffentliches WhatsApp-Anmeldeformular.</p></div><a class="mk-secondary mk-button-link" href="/whatsapp.html" target="_blank" rel="noopener">Formular öffnen ↗</a></div></div>
+                </div>
+                <div id="mktContactsView" class="mkt-view" style="display:none"><div class="mk-page-heading"><div><span class="mk-kicker">DEINE COMMUNITY</span><h3>Kontakte &amp; Einwilligungen</h3><p>Alles über deine Newsletter-Empfänger.</p></div><button class="mk-secondary" type="button" onclick="mktExport()">↓ &nbsp; CSV exportieren</button></div><div class="mk-card"><div class="mk-section-head"><div><span class="mk-kicker">EMPFÄNGERLISTE</span><h3>Deine Kontakte</h3><p>Nur bestätigte Anmeldungen erhalten Kampagnen.</p></div></div><input class="mk-search" id="mkSearch" placeholder="⌕   E-Mail-Adresse suchen …" oninput="mktSearchContacts()" maxlength="120"><div id="mkContactsList"></div><div class="mk-contact-pages"><span id="mkContactsCount" aria-live="polite"></span><div><button id="mkContactsPrev" type="button" class="mk-secondary" onclick="mktLoadContacts(mkContactPage-1)" disabled>← Zurück</button><button id="mkContactsNext" type="button" class="mk-secondary" onclick="mktLoadContacts(mkContactPage+1)" disabled>Weiter →</button></div></div><p id="mkContactsExportMessage" role="status"></p></div></div>
+                <div id="mktTemplatesView" class="mkt-view" style="display:none"><div class="mk-page-heading"><div><span class="mk-kicker">SCHNELLER STARTEN</span><h3>Vorlagen entdecken</h3><p>Eine gute Idee ist nur einen Klick entfernt.</p></div></div><div class="mk-card"><h3>Für jeden Anlass</h3><p>Wähle eine Vorlage und bearbeite sie ganz nach deinen Wünschen.</p><div class="mk-templates"><button onclick="mktTemplate('angebot')"><b>🍕 Wochenangebot</b><span>Ein besonderer Deal.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('neu')"><b>✨ Neu auf der Karte</b><span>Stelle neue Gerichte vor.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('saison')"><b>🌶 Saisonaktion</b><span>Für besondere Anlässe.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('wochenende')"><b>🎉 Wochenende</b><span>Zeit für Genuss.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('familie')"><b>👨‍👩‍👧‍👦 Familienabend</b><span>Gemeinsam genießen.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('mittags')"><b>☀️ Mittagspause</b><span>Ideen für den Mittag.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('vegetarisch')"><b>🌱 Vegetarisch</b><span>Fleischlose Favoriten.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('lieferung')"><b>🛵 Lieferung</b><span>Genuss bis an die Tür.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('abholung')"><b>🛍 Abholung</b><span>Bestellen und abholen.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('dessert')"><b>🍰 Süßer Abschluss</b><span>Dessert entdecken.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('feiertag')"><b>🎈 Feiertag</b><span>Ein besonderer Anlass.</span><em>Vorlage verwenden →</em></button><button onclick="mktTemplate('danke')"><b>❤️ Dankeschön</b><span>Danke an die Gäste.</span><em>Vorlage verwenden →</em></button></div></div></div>
+                <div id="mktAutomationView" class="mkt-view" style="display:none"><div class="mk-page-heading"><div><span class="mk-kicker">EINFACH AUTOMATISCH</span><h3>Automationen</h3><p>Kleine Gesten, die einen Unterschied machen.</p></div></div><div class="mk-card"><div class="mk-section-head"><div><span class="mk-kicker">NACH DER ANMELDUNG</span><h3>Willkommens-E-Mail</h3><p>Begrüße neue Kontakte automatisch, nachdem sie ihre Anmeldung bestätigt haben.</p></div><span class="mk-section-symbol">✦</span></div><label class="mk-checkbox"><input id="mkWelcome" type="checkbox"> <span>Willkommens-E-Mail aktivieren</span></label><div class="mk-actions"><button class="mk-primary" type="button" onclick="mktSaveAutomation()">Einstellung speichern</button></div><p id="mkAutomationMessage" role="status"></p><p class="mk-note">Nur nach neuer Bestätigung, nicht rückwirkend. Weitere Automationen sind noch nicht enthalten.</p></div></div>
+                <div id="mktAnalyticsView" class="mkt-view" style="display:none"><div class="mk-page-heading"><div><span class="mk-kicker">VERSTEHEN, WAS ANKOMMT</span><h3>Statistiken</h3><p>Dein Marketing, klar und verständlich.</p></div><button class="mk-secondary" type="button" onclick="mktLoadAnalytics()">↻ &nbsp; Aktualisieren</button></div><div class="mk-stack"><div class="mk-card"><span class="mk-kicker">ERFASSTE WERTE</span><h3>Deine Marketing-Zahlen</h3><p>Annahme durch Resend ist keine bestätigte Zustellung.</p><div class="mk-metrics mk-stats-metrics" id="mkAnalytics"></div></div><div class="mk-card"><div class="mk-section-head"><div><span class="mk-kicker">KAMPAGNEN-ÜBERSICHT</span><h3>Versand &amp; Reaktionen</h3><p>Erfasste Werte im Vergleich – ohne erfundene Daten.</p></div><span class="mk-section-symbol">▥</span></div><div id="mkAnalyticsChart" class="mk-chart" aria-label="Balkendiagramm der Marketingzahlen"></div><p class="mk-note">Öffnungen und Klicks nur bei freiwilliger Einwilligung. Bildblocker und automatische Prüfungen können die Werte verfälschen. Zustellungen, Bounces und Beschwerden benötigen den Resend-Webhook.</p></div></div></div>
+                <div id="mktFormsView" class="mkt-view" style="display:none"><div class="mk-page-heading"><div><span class="mk-kicker">WACHSE MIT EINWILLIGUNG</span><h3>Anmeldeformular</h3><p>Mach es deinen Gästen leicht, in Kontakt zu bleiben.</p></div></div><div class="mk-card mk-inline-card"><div><span class="mk-kicker">NEWSLETTER</span><h3>Dein öffentliches Formular</h3><p>Neue Kontakte bestätigen ihre Anmeldung per E-Mail (Double-Opt-in).</p></div><a class="mk-secondary mk-button-link" href="/newsletter.html" target="_blank" rel="noopener">Formular öffnen ↗</a></div><p class="mk-note">Vor Veröffentlichung Datenschutzerklärung, Impressum und Einwilligungstext prüfen. Resend und die öffentliche URL müssen eingerichtet sein.</p></div>
+                <div id="mktSettingsView" class="mkt-view" style="display:none"><div class="mk-page-heading"><div><span class="mk-kicker">VERSANDKONFIGURATION</span><h3>Versand einrichten</h3><p>Die Verbindung für deine Newsletter.</p></div></div><div class="mk-card"><div class="mk-section-head"><div><span class="mk-kicker">RESEND · HTTPS</span><h3>Deine Verbindung</h3><p>API-Schlüssel und Webhook-Signatur werden sicher als Railway-Variablen hinterlegt.</p></div><span class="mk-section-symbol">↗</span></div><div id="mkConfig"></div><div class="mk-fields"><label>Test-E-Mail-Adresse<input id="mkTestEmail" type="email" placeholder="du@beispiel.de"></label></div><div class="mk-actions"><button class="mk-secondary" type="button" onclick="mktSendTest()">Test-E-Mail senden</button></div><p id="mkTestMessage" role="status"></p><p class="mk-note">Eine Annahme durch Resend ist noch keine Zustellung. Bounce- und Beschwerdeverarbeitung benötigt den eingerichteten und signierten Webhook.</p></div></div>
+              </div>
             </div>
           </div>
         </section>
@@ -2133,6 +2208,8 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="/admin.js?v=20261126extra-size-prices90"></script>
+  <script src="/admin.js?v=marketing-navigation-4"></script>
+  <script src="/marketing-admin.js?v=kontakte-11"></script>
+  <script src="/whatsapp-admin.js?v=kontakte-11"></script>
 </body>
 </html>

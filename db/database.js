@@ -27,6 +27,27 @@ function persist() {
   fs.renameSync(tmpPath, DB_PATH);
 }
 
+// Atomarer synchroner Bestellschreibvorgang für den EINZELINSTANZ-Betrieb.
+// Bei Fehlern wird der vollständige Zustand vor dem Vorgang wiederhergestellt.
+function atomicPersist(callback) {
+  if (!db) throw new Error('Database not initialized');
+  const before = db.export();
+  try {
+    db.run('BEGIN IMMEDIATE');
+    const result = callback();
+    if (result && typeof result.then === 'function') throw new Error('Atomic callback must be synchronous');
+    db.run('COMMIT');
+    persist();
+    return result;
+  } catch (err) {
+    const failed = db;
+    db = new SQL.Database(before);
+    db.run('PRAGMA foreign_keys = ON;');
+    try { failed.close(); } catch (_) {}
+    throw err;
+  }
+}
+
 function queryAll(sql, params = []) {
   const stmt = db.prepare(sql);
   stmt.bind(params);
@@ -311,6 +332,61 @@ function createSchema() {
   ensureColumn('orders', 'stamp_reward_label', "TEXT DEFAULT ''");
   ensureColumn('order_items', 'tax_rate', 'INTEGER DEFAULT 7');
   ensureColumn('order_items', 'item_code', "TEXT DEFAULT ''");
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS marketing_drafts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      headline TEXT DEFAULT '',
+      body TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'draft',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS marketing_subscribers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      status TEXT NOT NULL DEFAULT 'pending',
+      consent_source TEXT DEFAULT 'website',
+      consent_at TEXT DEFAULT '',
+      confirmed_at TEXT DEFAULT '',
+      confirm_token_hash TEXT DEFAULT '',
+      unsubscribe_token_hash TEXT DEFAULT '',
+      unsubscribed_at TEXT DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_marketing_subscribers_status ON marketing_subscribers(status);
+    CREATE TABLE IF NOT EXISTS wa_contacts (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL UNIQUE, status TEXT NOT NULL, consent_at TEXT NOT NULL, confirmed_at TEXT DEFAULT '', stopped_at TEXT DEFAULT '', consent_version TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS wa_campaigns (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, template_name TEXT NOT NULL, language TEXT NOT NULL, status TEXT NOT NULL, target_count INTEGER NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS wa_deliveries (id INTEGER PRIMARY KEY AUTOINCREMENT, campaign_id INTEGER NOT NULL, contact_id INTEGER NOT NULL, status TEXT NOT NULL, provider_id TEXT DEFAULT '', created_at TEXT NOT NULL, sent_at TEXT DEFAULT '', delivered_at TEXT DEFAULT '', read_at TEXT DEFAULT '', failed_at TEXT DEFAULT '', UNIQUE(campaign_id,contact_id));
+    CREATE TABLE IF NOT EXISTS wa_webhook_events (event_key TEXT PRIMARY KEY, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS marketing_suppressions (email TEXT PRIMARY KEY, reason TEXT NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS marketing_webhook_events (event_id TEXT PRIMARY KEY, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS marketing_options (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS marketing_unsubscribe_tokens (token_hash TEXT PRIMARY KEY, subscriber_id INTEGER NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS marketing_deliveries (id INTEGER PRIMARY KEY AUTOINCREMENT, draft_id INTEGER NOT NULL, subscriber_id INTEGER NOT NULL, status TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(draft_id, subscriber_id));
+  `);
+  ensureColumn('customers', 'privacy_ack_at', "TEXT DEFAULT ''");
+  ensureColumn('customers', 'privacy_ack_version', "TEXT DEFAULT ''");
+  ensureColumn('marketing_subscribers', 'tracking_consent', 'INTEGER DEFAULT 0');
+  ensureColumn('marketing_subscribers', 'tracking_consent_at', "TEXT DEFAULT ''");
+  ensureColumn('marketing_deliveries', 'provider_message_id', "TEXT DEFAULT ''");
+  ensureColumn('marketing_deliveries', 'tracking_token_hash', "TEXT DEFAULT ''");
+  ensureColumn('marketing_deliveries', 'opened_at', "TEXT DEFAULT ''");
+  ensureColumn('marketing_deliveries', 'clicked_at', "TEXT DEFAULT ''");
+  ensureColumn('marketing_deliveries', 'delivered_at', "TEXT DEFAULT ''");
+  ensureColumn('marketing_deliveries', 'bounced_at', "TEXT DEFAULT ''");
+  ensureColumn('marketing_deliveries', 'complained_at', "TEXT DEFAULT ''");
+  ensureColumn('marketing_subscribers', 'consent_version', "TEXT DEFAULT ''");
+  ensureColumn('marketing_drafts', 'target_count', 'INTEGER DEFAULT 0');
+  ensureColumn('marketing_drafts', 'image_url', "TEXT DEFAULT ''");
+  ensureColumn('marketing_drafts', 'pdf_file', "TEXT DEFAULT ''");
+  ensureColumn('marketing_drafts', 'button_text', "TEXT DEFAULT ''");
+  ensureColumn('marketing_drafts', 'button_url', "TEXT DEFAULT ''");
+  ensureColumn('marketing_drafts', 'scheduled_at', "TEXT DEFAULT ''");
+  ensureColumn('marketing_subscribers', 'confirm_expires_at', "TEXT DEFAULT ''");
+  ensureColumn('marketing_subscribers', 'confirm_sent_at', "TEXT DEFAULT ''");
 }
 
 function seedDeliveryZonesIfEmpty() {
@@ -1085,6 +1161,7 @@ function getAdminReviews(query = '') {
 module.exports = {
   initDatabase,
   persist,
+  atomicPersist,
   queryAll,
   queryOne,
   run,

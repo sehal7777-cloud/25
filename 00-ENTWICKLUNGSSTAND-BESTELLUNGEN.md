@@ -1,0 +1,21 @@
+# Entwicklungsstand: Bestellsicherheit – NICHT PRODUKTIONSFREIGEGEBEN
+
+Diese Zwischenversion ist eine Sicherheitsstufe, keine vollständige skalierbare Produktionslösung. Nicht für echte Bestellungen installieren, bevor die unten genannten Punkte abgeschlossen und im Zielsystem getestet sind.
+
+## Was geändert und lokal getestet wurde
+- Bestellkopf, Positionen und etwaige Stempel-/Profiländerungen werden in einem synchronen, atomaren Arbeitsgang übernommen. Bei Datenbank- oder Persistenzfehlern wird der vorherige Zustand im Arbeitsspeicher wiederhergestellt; Bestellungen werden erst nach der Dateispeicherung bestätigt.
+- Fehler der separaten Broadcast- oder Benachrichtigungsdienste lassen eine bereits gespeicherte Bestellung nicht mehr als fehlgeschlagen erscheinen. Der tatsächliche Versand dieser Benachrichtigungen ist damit nicht garantiert.
+- Die bisherigen nicht vollständig verifizierten Online-Zahlarten und alle zugehörigen Vorbereitungs-/Stripe-Endpunkte sind vorläufig serverseitig blockiert und im öffentlichen Menü ausgeblendet, auch wenn sie in den Admin-Schaltern aktiviert sind. Bar und Karte vor Ort sind weiterhin auswählbar.
+- Lokaler Test: 80 künstliche Abholbestellungen über bis zu 20 parallele HTTP-Anfragen an eine frische Testdatenbank; Positionen, eindeutige Nummern und Daten nach Neustart geprüft. Ein SQL-Fehler und ein simulierter Umbenennungsfehler beim Speichern wurden getestet.
+
+## Wichtige offene Punkte VOR Produktivbetrieb
+1. **Stripe und PayPal sind deaktiviert und noch nicht zuverlässig implementiert.** Dauerhafte Bestellung/Zahlungsversuche, echte Anbieter-Checkout-/Capture-APIs, verifizierte Webhooks, Idempotenz, nachvollziehbarer Abgleich, Zustände und Wiederanlauf nach Netzwerkfehlern/Neustart fehlen. Kein Kunde darf als bezahlt gelten, solange der Anbieter die Zahlung nicht sicher bestätigt hat. Unterschiedliche Test- und Live-Credentials und echte Sandbox-Tests nötig.
+2. **Doppelbestellungen**: Es gibt noch keinen vollständigen Idempotenzmechanismus für Wiederholungen nach Verbindungsabbruch. Kunden müssen bei unklarem Ergebnis vor erneutem Absenden das Restaurant kontaktieren. Der lokale Test beweist nicht, dass Dubletten verhindert werden.
+3. **Datenbank**: Weiterhin SQL.js im Arbeitsspeicher mit atomarem Dateiaustausch; nur eine Instanz, exportiert die ganze Datenbank und keine Hochverfügbarkeitsgarantie. Betrieb auf flüchtigem Speicher führt zu Datenverlust. Railway-Volume unter `/app/data` und gesonderte, automatisierte Backups mit regelmäßigem Wiederherstellungstest sind erforderlich; noch nicht eingerichtet. Neues Volume nicht ohne Migration über vorhandene Daten mounten. Für weiteres Wachstum robuste transaktionale Datenbank (z. B. PostgreSQL) mit Migrations- und Rollbackplan einsetzen. Der lokale Test enthielt keine 6.000 Kunden und ist kein Produktionslasttest.
+4. Die Dateispeicherung garantiert kein Überleben sämtlicher Strom-, Dateisystem- oder Hardwareausfälle; atomarer Dateiaustausch ersetzt keine Backups oder echte transaktionale Datenbank.
+5. Monitoring/Alarmierung für Fehler, Speicherplatz, Backup, Zahlungen und ausstehende Bestellungen; zuverlässige Drucker-/Kassenübergabe und Test bei Ausfällen fehlen beziehungsweise sind noch nicht umfassend getestet. Ein erreichbarer Health-Endpunkt allein beweist keine korrekte Bestellverarbeitung.
+6. Der Bestands-Code hat einen unsicheren Admin-Fallback. Starkes `ADMIN_PASSWORD` setzen, vorhandenes Datenbankpasswort ändern, Zugriff und Protokollierung absichern; dies hier wurde nicht grundlegend umgebaut. Keine echten Schlüssel in dieses ZIP oder öffentliche Repositories.
+7. Vor Inbetriebnahme Last- und Fehler-Tests auf dem Zielsystem mit repräsentativen Daten, echten/simulierten Netzwerkfehlern, Lieferung/Abholung, Rabatten, Stempeln, Kassenintegration und Zahlungen ausführen. Recht, Datenschutz und Zahlungsanbieter-Anforderungen prüfen. Die 500-Empfänger-Grenze für Marketing gilt unverändert.
+
+## Zielbild für den weiteren Ausbau
+Zunächst Bestell- und Zahlungsdaten in einer transaktionalen Datenbank mit dauerhafter Speicherung; danach sichere Stripe- und PayPal-Anbindung samt signierten Webhooks, Duplikatschutz und Wiederanlauf. Bestellbetrieb und Marketinglast trennen. Erst nach Ende-zu-Ende-, Ausfall-, Backup-/Restore- und Lasttests Freigabe entscheiden.

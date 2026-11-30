@@ -1182,6 +1182,10 @@ const TAB_META = {
     title: 'Speisekarte',
     sub: 'Kategorien, Gerichte, Größen, Preise, Rabatte, Saucen und Brot-Optionen live verwalten',
   },
+  marketing: {
+    title: 'Newsletter & Marketing',
+    sub: 'Kampagnen, Kontakte, Automationen und Newsletter-Auswertung',
+  },
   stats: {
     title: 'Auswertung',
     sub: 'Tagesumsatz, Gesamtauswertung und meistbestellte Gerichte',
@@ -1251,6 +1255,7 @@ function switchTab(tab) {
   if (tab === 'stamps') loadPosStampCustomers();
   if (tab === 'delivery') loadDeliveryZones();
   if (tab === 'payments') loadSettings();
+  if (tab === 'marketing') loadMarketingStudio();
   if (tab === 'menu') {
     switchMenuSubTab(adminState.menuSubTab || 'catalog');
   }
@@ -3418,6 +3423,7 @@ function switchMenuSubTab(subTab, preselectItemId = null) {
   if (next === 'discounts') initDiscountWorkspace(preselectItemId);
   if (next === 'offers') loadAdminOffers();
 }
+
 
 async function loadAdminOffers() {
   try {
