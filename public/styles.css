@@ -10214,3 +10214,46 @@ body.mobile-cart-locked {
 @media(max-width:1040px){#customerMobileNav .cart-inner-flame{width:6px!important;max-height:26px!important;bottom:9px!important}}
 
 @media(max-width:1040px){#customerMobileNav .cart-added-bubble{background:#15803d!important;color:#fff!important;border-color:#86efac!important;box-shadow:0 5px 14px rgba(21,128,61,.26)!important}}
+
+/* Refined phone dock: smaller icons, calmer height, and a proportionate cart button. */
+@media(max-width:1040px){
+  #customerMobileNav.mobile-app-tabbar{
+    width:min(calc(100% - 40px),520px)!important;height:62px!important;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;padding:4px 7px!important;gap:4px!important
+  }
+  #customerMobileNav .m-tab,#customerMobileNav.portal-open .m-tab[data-app-tab],#customerMobileNav.portal-open #mobTabCartBtn{
+    height:50px!important;padding:4px 2px!important
+  }
+  #customerMobileNav .m-tab .ico{width:25px!important;height:25px!important}
+  #customerMobileNav .m-tab.active .ico{transform:scale(1.08)!important}
+  #customerMobileNav .m-tab[data-app-tab="home"].active .ico{transform:scale(1.1)!important}
+  #customerMobileNav .m-tab-cart-orb{
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    max-width:44px!important;max-height:44px!important;flex:0 0 44px!important;aspect-ratio:1/1!important
+  }
+  #customerMobileNav .ico-cart-big{width:28px!important;height:28px!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .m-tab-cart-orb{
+    width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+    max-width:48px!important;max-height:48px!important;flex-basis:48px!important;transform:none!important
+  }
+  #customerMobileNav.cart-open #mobTabCartBtn .m-tab-cart-orb::before{inset:-3px!important;border-width:1.5px!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .ico-cart-big{width:30px!important;height:30px!important}
+  #customerMobileNav .cart-inner-flame{width:5px!important;max-height:20px!important;bottom:7px!important}
+  #customerMobileNav .m-tab.active{border-radius:999px!important}
+}
+
+/* Let the orange cart stand out again while keeping the other nav icons compact. */
+@media(max-width:1040px){
+  #customerMobileNav .m-tab-cart-orb{
+    width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;
+    max-width:52px!important;max-height:52px!important;flex:0 0 52px!important;aspect-ratio:1/1!important;
+    box-shadow:0 5px 14px rgba(234,88,12,.42)!important
+  }
+  #customerMobileNav .ico-cart-big{width:32px!important;height:32px!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .m-tab-cart-orb{
+    width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;
+    max-width:56px!important;max-height:56px!important;flex-basis:56px!important
+  }
+  #customerMobileNav.cart-open #mobTabCartBtn .m-tab-cart-orb::before{inset:-4px!important;border-width:2px!important}
+  #customerMobileNav.cart-open #mobTabCartBtn .ico-cart-big{width:34px!important;height:34px!important}
+}
